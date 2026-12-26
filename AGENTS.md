@@ -27,19 +27,19 @@ Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag
 - **Jedes Einhorn** hat eigene Farben für Mähne und Schweif (Test).
 - **19 Landschaften** (`lands.js`) gehen ohne Unterbrechung ineinander über, **keine Inseln, kein Wasser** (auf Wunsch). Jede dauert etwa zwei Minuten, vier sind selten (`course.js`). Der Anfang wird nicht ausgesucht: zuerst die Wiese, danach zufällig und nie zweimal dieselbe hintereinander (`begin`). Jede mag eine Hügelform etwas mehr (`likes`) und schaltet ihr eigenes Einhorn frei (Test). Boden in Streifen, oben Gras, Sand, Schnee oder Zuckerguss, weich gezeichnete Pflanzen (`plants.js`), keine Klötze. Die Wiese ist saftig grün mit dicken Halmen.
 - **Hügel** sind Kreisbögen: tiefe runde Schalen, Kuppeln, groß und verschieden hoch (`FIGURES` in `hills.js`), nie gleichmäßige Wellen.
-- **Leicht und viel in der Luft** (auf Wunsch): Anfänger fliegen über die Hälfte der Zeit, der erste Sprung kommt nach zwei Sekunden. Von oben geht es schnell und steil wieder hinunter (Test).
+- **Leicht und viel in der Luft** (auf Wunsch): Anfänger fliegen über die Hälfte der Zeit, der erste Sprung kommt nach zwei Sekunden. **Der Flug ist ein echter Bogen** (auf Wunsch): Ohne Finger geht es genauso hinunter wie hinauf (`fly` in `ride.js`, Test), der Finger holt es schnell herunter. Was die Luft bremst, wird erst am Boden abgezogen (`tired`).
 - **Die Runde endet nie von selbst**, nur mit dem X. Die Nacht kommt und geht und ändert nur das Bild.
 - **Fortschritt:** 51 Tiere, zwölf offen. Ein neues galoppiert sofort durchs Bild, am Ende steht, welches als Nächstes kommt.
 - Wolken mit Gesicht kann man berühren, blasse Wolken sind Hintergrund.
 - Nur flache Farben, keine Verläufe und Schatten.
 - Eine Schrift: Grandstander. Eine gefüllte Hauptaktion je Seite. Tippziele ≥ 48 px. Texte kurz, keine Zeichen statt Wörtern.
-- Wörter: Landschaft, Schweif, guter Rutscher, Wolke, Runde, Einhörner, Bestleistung.
+- Wörter: Landschaft, Schweif, guter Flutscher, Wolke, Runde, Einhörner, Bestleistung.
 
 ## Technik
 - Reines JavaScript, Canvas, esbuild, keine weiteren Abhängigkeiten ohne Grund.
 - `hills.js`, `course.js`, `ride.js`, `pegasus.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js`, `tones.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
 - Hügel werden in Stücken einmal gemalt und dann nur kopiert (`meadow.js`), in kleinen Schritten im Voraus. Weit draußen rückt das ganze Land unbemerkt zurück (`nearer`), sonst verlieren die Zahlen ihre Feinheit.
-- **Musik** wird einmal fertig gerechnet (`tones.js`) und dann abgespielt, einzelne Töne im laufenden Spiel haben geknackt.
+- **Musik** wird einmal fertig gerechnet (`tones.js`) und dann abgespielt, einzelne Töne im laufenden Spiel haben geknackt. **Klang** (auf Wunsch): leise, klar, entspannt. Nie zwei Stimmen mit derselben Melodie, sie kommt nur jede zweite Runde, Geräusche fallen sich nicht ins Wort (`still`, `SMALL` in `sound.js`).
 - **iPhone:** Ton erst nach dem Loslassen des ersten Fingers, `touchstart` wird verhindert (Lupe, Zoom), Ränder über `env(safe-area-inset-*)`. Nichts darf nur in Chrome gehen.
 - **Nie ändern:** `KEY` in `store.js`, die `id` der Einhörner und Landschaften. Felder nur ergänzen.
 - Alle Spiele unter `skavos.github.io` teilen sich Speicher und Cache: nur Eigenes anfassen.

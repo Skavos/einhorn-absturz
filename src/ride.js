@@ -4,21 +4,22 @@ import { comes, which, Flyer } from './pegasus.js';
 
 export const STEP = 1 / 120;
 export const FEEL = {
-  fall: 300,        // how the unicorn falls on its own: little, so it sails far
+  fall: 300,        // what pulls it down along the ground: little, so it takes off easily
+  fly: 520,         // and in the air: always the same, so without a finger it comes down exactly the way it went up
   heavy: 1000,       // and what holding the finger adds to it
-  sink: 4,          // past the highest point it falls this much harder on top, so it comes down steeply
-  give: 0.42,        // how much of the speed won by that it keeps after landing
-  dive: 1.3,          // how much heavier the finger makes it in the air than on the ground
-  late: 0.35,       // how much of that is left uphill: letting go a little late costs hardly anything
-  air: 0.05, wind: 0.00015, // what slows it: a little always, more the faster it is
+  give: 0.7,        // how much of the speed won by the difference it keeps after landing
+  dive: 1.9,          // how much heavier the finger makes it in the air than on the ground
+  late: 0.4,       // how much of that is left uphill: letting go a little late costs hardly anything
+  air: 0.03, wind: 0.0001, // what slows it: a little always, more the faster it is. In the air that is only noted down, it would bend the curve
+  pay: 5,           // and taken off bit by bit once it is on the ground again
   start: 460,       // how fast it sets off
   trot: 320,        // it never gets slower than this along the ground
   soft: 0.9,        // how much of a bad landing is forgiven
   keep: 0.55,       // and what is left of the speed at the very least
   fastest: 1400,
 };
-// What pulls it down. In the air it gets stronger bit by bit once the unicorn sinks
-export const pull = (vy, held, air, slope = 0) => FEEL.fall * (air ? 1 + FEEL.sink * Math.max(0, Math.min(1, (40 - vy) / 240)) : 1) + (held ? FEEL.heavy * (air ? FEEL.dive : slope > 0 ? FEEL.late : 1) : 0);
+// What pulls it down
+export const pull = (held, air, slope = 0) => (air ? FEEL.fly : FEEL.fall) + (held ? FEEL.heavy * (air ? FEEL.dive : slope > 0 ? FEEL.late : 1) : 0);
 export const RAINBOW = { on: 1020, off: 760, full: 1350 }; // swing at which it appears, at which it is gone, at which it is widest
 // A day of the ride in seconds. The night comes and goes, it never ends anything
 export const HOURS = { light: 84, dusk: 26, dark: 46, dawn: 18, start: 16 };
@@ -38,7 +39,7 @@ export class Ride {
     this.seed = from?.seed ?? seed; this.isle = from?.isle ?? 1; this.land = new Land(this.seed, this.isle, from?.begin ?? { n: 1, id, i: 0, next }); this.land.isle(this.isle + 1);
     const x = 4, g = this.land.ground(x);
     Object.assign(this, { x, y: g.y, vx: 0, vy: 0, ground: true, slope: g.s, held: false, t: 0, asleep: false, started: false,
-      rainbow: false, points: 0, far: x, slides: 0, row: 0, clouds: 0, bow: 0, longest: 0, best: 0, high: 0, way: 0, lands: 1, sail: 0, nights: 0, flown: 0, aloft: 0, extra: 0, events: [] });
+      rainbow: false, points: 0, far: x, slides: 0, row: 0, clouds: 0, bow: 0, longest: 0, best: 0, high: 0, way: 0, lands: 1, sail: 0, nights: 0, flown: 0, aloft: 0, extra: 0, tired: 0, events: [] });
     for (const k of KEPT) if (Number.isFinite(from?.[k]) && from[k] >= 0) this[k] = from[k];
     this.dip = null; this.touched = new Set(); this.mine = []; this.flyer = null; // mine = the legendary ones already caught, flown = the stretch in which the last one came
   }
@@ -55,8 +56,8 @@ export class Ride {
   step(dt = STEP) {
     if (this.asleep) return; const F = FEEL, was = this.ground; this.t += dt;
     if (!this.started) { this.started = true; this.vx = F.start; }
-    const v0 = this.speed, slow = Math.exp(-(F.air + F.wind * v0) * dt);
-    const down = pull(this.vy, this.held, !was, this.slope); if (!was) this.extra += Math.max(0, down - F.fall - (this.held ? F.heavy : 0)) * Math.max(0, -this.vy) * dt * 2;
+    let drag = (F.air + F.wind * this.speed) * dt; if (was) { const owed = this.tired * Math.min(1, F.pay * dt); this.tired -= owed; drag += owed; } else { this.tired += drag; drag = 0; } const slow = Math.exp(-drag);
+    const down = pull(this.held, !was, this.slope); if (!was) this.extra -= (F.fly - F.fall + (this.held ? F.heavy * (F.dive - 1) : 0)) * this.vy * dt * 2;
     this.vy -= down * dt; this.vx *= slow; this.vy *= slow; this.x += this.vx * dt; this.y += this.vy * dt;
     const g = this.land.ground(this.x);
     if (this.y <= g.y + (was ? 0.02 : 0)) this.touch(g, was); else { if (was) this.leave(); this.ground = false; this.slope = g.s; }
@@ -67,7 +68,7 @@ export class Ride {
     const l = Math.hypot(1, g.s), tx = 1 / l, ty = g.s / l, v = this.speed, along = this.vx * tx + this.vy * ty; let now;
     if (was) now = along > 0 ? v * Math.min(1, along / (v || 1) + 0.02) : along; // sliding through a dip costs nothing
     else { // landing: what points into the hill is lost, some of it forgiven
-      const fit = v ? Math.max(0, along / v) : 1, own = Math.sqrt(Math.max(v * v * 0.25, v * v - this.extra * (1 - FEEL.give))); this.extra = 0; now = own * Math.max(FEEL.keep, fit + (1 - fit) * FEEL.soft * fit);
+      const fit = v ? Math.max(0, along / v) : 1, own = Math.sqrt(Math.max(v * v * 0.25, v * v - Math.max(0, this.extra) * (1 - FEEL.give))); this.extra = 0; now = own * Math.max(FEEL.keep, fit + (1 - fit) * FEEL.soft * fit);
       this.say('land', { fit, hard: v * Math.sqrt(Math.max(0, 1 - fit * fit)) }); if (fit < 0.7) this.miss();
       this.fit = fit;
     }

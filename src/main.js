@@ -37,7 +37,7 @@ function bed() { // it slides on into the next hollow and lies down there
 }
 function finish() {
   gone = 0; store.ride = null; keep(); $('sum').textContent = number(ride.points); $('top').textContent = top && ride.points > top ? 'Neue Bestleistung' : `Bestleistung ${number(store.best)}`;
-  $('facts').replaceChildren(...[['Meter', number(ride.way)], ['Landschaften', ride.lands], ['Gute Rutscher', ride.slides], ['Wolken', ride.clouds], ['Längster Schweif', `${Math.floor(ride.longest)} Sek.`]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), { textContent: a }), Object.assign(document.createElement('dd'), { textContent: b })]));
+  $('facts').replaceChildren(...[['Meter', number(ride.way)], ['Landschaften', ride.lands], ['Gute Flutscher', ride.slides], ['Wolken', ride.clouds], ['Längster Schweif', `${Math.floor(ride.longest)} Sek.`]].flatMap(([a, b]) => [Object.assign(document.createElement('dt'), { textContent: a }), Object.assign(document.createElement('dd'), { textContent: b })]));
   $('new').replaceChildren(...news.map(id => { const u = UNICORNS.find(q => q.id === id); return sign(u, `Neu: ${u.name}`); }));
   const has = sums(ride, store), u = nearest(has, store.free), p = document.createElement('p'); $('next').replaceChildren(); if (u) { p.append(Object.assign(document.createElement('b'), { textContent: `Als Nächstes: ${u.name}` }), document.createElement('br'), task(u, has)); $('next').append(sign(u, '', true), p); } show('end');
 }
@@ -72,7 +72,7 @@ const fit = () => { view.resize(); }; addEventListener('resize', fit); addEventL
 function happened(e) {
   const q = ride.land.at(e.x), g = palette(q.look, q.i), t = design().trail, v = ride.vx;
   if (e.kind === 'land') { if (e.hard > 90) { unicorn.bump(e.hard / 420); sound.play('land', clamp(e.hard / 300, 0.3, 1)); view.burst(e.x, e.y + 4, 4 + e.hard / 40, [g.edge, g.ground[0], g.ground[2]], { vx: v * 0.3, vy: 40, up: 150 }); } }
-  else if (e.kind === 'slide') { store.slides++; sound.play('slide', e.row); view.word(e.row > 1 ? `${e.row} in Folge` : 'Guter Rutscher', e.x + 16, e.y + 62); view.burst(e.x, e.y + 14, 7, ['#fff6c0', '#ffe15e', t[1]], { vx: v * 0.55, shape: 'star', wide: 200 }); view.burst(e.x, e.y + 2, 8, [g.edge, g.ground[0]], { vx: v * 0.4 }); }
+  else if (e.kind === 'slide') { store.slides++; sound.play('slide', e.row); view.word(e.row > 1 ? `${e.row} in Folge` : 'Guter Flutscher', e.x + 16, e.y + 62); view.burst(e.x, e.y + 14, 7, ['#fff6c0', '#ffe15e', t[1]], { vx: v * 0.55, shape: 'star', wide: 200 }); view.burst(e.x, e.y + 2, 8, [g.edge, g.ground[0]], { vx: v * 0.4 }); }
   else if (e.kind === 'rainbow') { sound.play('rainbow'); sound.full = true; view.word('Schweif!', e.x + 16, e.y + 62, true); view.burst(e.x, e.y + 24, 16, t, { vx: v * 0.5, wide: 320, up: 240, shape: 'star', life: 1 }); }
   else if (e.kind === 'fade') sound.full = false;
   else if (e.kind === 'cloud') { sound.play('cloud'); view.word(`+${ride.rainbow ? 40 : 20}`, e.cloud.x, e.cloud.y + 40); view.burst(e.cloud.x, e.cloud.y, 9, ['#ffffff', '#eef7fb'], { vx: v * 0.2, vy: 0, shape: 'drop', size: 8 }); }
@@ -89,7 +89,7 @@ function frame(now) {
   if (gone) { if ((gone += dt) > 2.3 && screen === 'play') finish(); }
   const f = rest / STEP, x = mix(was.x, ride.x, f), y = mix(was.y, ride.y, f), v = ride.asleep || !ride.started ? 0 : ride.speed, still = screen === 'pause';
   const what = ride.asleep ? 'sleep' : !ride.started ? 'stand' : ride.ground ? (v < 235 && ride.slope > -0.12 ? 'walk' : 'slide') : ride.held ? 'dive' : 'fly', turn = ride.ground || !ride.started ? -Math.atan(ride.slope) : -Math.atan2(ride.vy, ride.vx) * 0.72;
-  if (screen === 'play' && ride.rainbow && !ride.ground && ride.y > 820 && ride.vy < 90 && ride.vy > 0 && !ride.held) unicorn.flip();
+  if (screen === 'play' && ride.rainbow && !ride.ground && ride.y > 660 && ride.vy < 90 && ride.vy > 0 && !ride.held) unicorn.flip();
   if (!still) { unicorn.move(dt, { what, turn, speed: clamp((v - 120) / 700), joy: ride.rainbow && !ride.asleep ? 1 : 0 }); const a = unicorn.turn; trail.follow(dt, x - 17 * Math.cos(a) + 17 * Math.sin(a), -(y + 17 * Math.cos(a) + 17 * Math.sin(a)), ride.rainbow && !ride.asleep, clamp((ride.swing - RAINBOW.off) / (RAINBOW.full - RAINBOW.off))); }
   sound.wind(screen === 'play' ? v : 0, ride.ground); if (sound.a && screen !== 'play' && !ride.asleep) sound.full = false;
   view.draw(still ? 0 : dt, { x, y, speed: v, ground: ride.ground && ride.started, ride, unicorn, trail, asleep: ride.asleep, noon: screen === 'home', signs: screen === 'home' ? null : signs });
