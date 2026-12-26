@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einhorn Absturz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Ein Einhorn rutscht über grüne Hügel, bis der Regenbogen kommt.">
+<meta name="theme-color" content="#8fd3f2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einhorn">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<!--HEAD-->
+<style>/*CSS*/</style>
+</head>
+<body data-screen="home">
+<canvas id="view" aria-label="Drücken: das Einhorn wird schwer und rutscht. Loslassen: es fliegt."></canvas>
+
+<section id="home">
+  <h1 aria-label="Einhorn Absturz"></h1>
+  <p id="start">Drücken und losrutschen</p>
+  <p id="best"></p>
+  <nav><button id="open-stable">Einhörner</button><button id="music" role="switch"></button><button id="sounds" role="switch"></button></nav>
+  <p id="keep" hidden>Aufs iPhone: unten auf Teilen, dann „Zum Home-Bildschirm“</p>
+</section>
+
+<section id="play">
+  <div id="score" aria-live="off"><b id="points">0</b><span id="double">doppelt</span></div>
+  <button id="stop" aria-label="Pause"><i></i><i></i></button>
+</section>
+
+<section id="pause" role="dialog" aria-label="Pause">
+  <div class="sheet"><h2>Pause</h2><button class="main" id="go-on">Weiter</button><button id="over">Neu anfangen</button><button id="to-home">Zum Anfang</button></div>
+</section>
+
+<section id="end" role="dialog" aria-label="Gute Nacht">
+  <div class="sheet"><h2>Gute Nacht</h2><p id="sum"></p><p id="top"></p><dl id="facts"></dl><div id="new"></div><button class="main" id="again">Nochmal</button><button id="end-stable">Einhörner</button></div>
+</section>
+
+<section id="stable">
+  <header><h2>Einhörner</h2><button id="close">Fertig</button></header>
+  <div id="boxes"></div>
+</section>
+<script>/*JS*/</script>
+</body>
+</html>
