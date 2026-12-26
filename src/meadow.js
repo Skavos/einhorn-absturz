@@ -4,6 +4,9 @@ import { canvas, mix, oval } from './art.js';
 import { palette } from './lands.js';
 import { SMALL, TALL } from './plants.js';
 
+// Here and there flowers stand close together, a patch of about 200 units, in between there are fewer of them. X = the place counted from the very beginning; 1 = right in the middle
+const PATCH = 720;
+export const bloom = (seed, X) => { const k = Math.floor(X / PATCH), r = dice(seed * 41 + k * 5231 + 7); if (r() > 0.6) return 0; const half = 80 + 60 * r(), mid = (k + 0.25 + 0.5 * r()) * PATCH; return Math.max(0, 1 - ((X - mid) / half) ** 2); };
 export const WIDE = 300, HIGH = 670, LOW = -130; // one piece, in units: how wide, up to which height, down to where only the deepest colour goes on
 const DEPTH = [0, 18, 46, 84, 138, 210]; // where the stripes of the hillside begin, below its edge
 // Things stand at fixed places, given by the number of the land and the place itself
@@ -26,9 +29,10 @@ function* paint(c, land, part, a, b, from, to) { // one landscape from a to b; n
   for (let j = 0; j < DEPTH.length; j++) { const d = DEPTH[j], flat = d / 520, y = x => { const q = at(x); return -(mix(q.y - d * (1 + Math.min(0.7, Math.hypot(1, q.s) - 1) * (1 - j / 5.5)), 140 - d * 0.5, flat)); }; c.fillStyle = g.ground[j]; c.beginPath(); c.moveTo(a - 12, -LOW + 2); for (let x = a - 12; x <= b + 12; x += 3) c.lineTo(x, y(x)); c.lineTo(b + 12, -LOW + 2); c.closePath(); c.fill(); if (j && grass) blades(c, land.seed + j, a, b, y, 5.5, 3 + j, 4.4, M); yield; }
   for (let i = first; i <= last; i++) { const r = place(land.seed + 5, i); for (let m = 0; m < 4; m++) { const x = i * 26 + r() * 26 - M, d = 26 + r() * 210, y = -(hill(x) - d), chance = r(); if (x < a - 4 || x > b + 4 || y > -LOW - 4) continue; if (chance < 0.62) marks[look.top](c, x, y, g, d, r); else if (fine(x, 8) && (grass || chance > 0.86)) SMALL[g.small[m % 3]](c, x, y, 0.72, r); } }
   yield;
-  const top = x => -hill(x), plants = many => { for (let i = first; i <= last; i++) { const r = place(land.seed + 9, i); for (let m = 0; m < 2; m++) { const x = i * 26 + r() * 26 - M; if (r() < many && fine(x, 12)) SMALL[g.small[Math.floor(r() * 3)]](c, x, -hill(x) + 2, 1.05, r); } } };
-  if (grass) { c.fillStyle = g.ground[1]; blades(c, land.seed + 11, a, b, top, 11, 5, 2.7, M); yield; plants(look.many ?? 0.36); yield; c.fillStyle = g.ground[0]; blades(c, land.seed + 12, a, b, top, 8.5, 4, 2.5, M); yield; c.fillStyle = g.edge; blades(c, land.seed + 13, a, b, top, 5.6, 3.4, 3.6, M); }
-  else { plants(look.many ?? 0.18); yield; cover[look.top](c, a, b, hill, g, land.seed, M); }
+  const top = x => -hill(x), plants = function* (many) { for (let i = first; i <= last; i++) { if (i % 5 === 0) yield; const r = place(land.seed + 9, i); for (let m = 0; m < 2; m++) { const x = i * 26 + r() * 26 - M; if (r() < many && fine(x, 12)) SMALL[g.small[Math.floor(r() * 3)]](c, x, -hill(x) + 2, 1.05, r); }
+    if (look.bloom) { const d = place(land.seed + 15, i); for (let m = 0; m < 5; m++) { const x = i * 26 + (m + d()) * 5.2 - M, thick = bloom(land.seed, x + M), kind = look.bloom[Math.floor(d() * look.bloom.length)], s = 0.95 + 0.4 * d(); if (d() < thick * 1.5 && fine(x, 14)) SMALL[kind](c, x, -hill(x) + 2, s, place(land.seed + 16 + m, i)); } } } };
+  if (grass) { c.fillStyle = g.ground[1]; blades(c, land.seed + 11, a, b, top, 11, 5, 2.7, M); yield; yield* plants(look.many ?? (look.bloom ? 0.26 : 0.36)); yield; c.fillStyle = g.ground[0]; blades(c, land.seed + 12, a, b, top, 8.5, 4, 2.5, M); yield; c.fillStyle = g.edge; blades(c, land.seed + 13, a, b, top, 5.6, 3.4, 3.6, M); }
+  else { yield* plants(look.many ?? 0.18); yield; cover[look.top](c, a, b, hill, g, land.seed, M); }
 }
 // Small marks on the hillside
 const marks = {

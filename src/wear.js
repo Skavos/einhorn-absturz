@@ -1,6 +1,6 @@
 // What makes the unicorns different from each other: patterns on the coat and small things they wear. All built from blocks like the unicorn itself.
 // Places are those of unicorn.js: body from -21 to 19 and -27 to -9; head from -3 to 20 and -11 to 8, its eye at 9.4, -4.5; neck around 0, its foot at 8.
-import { TAU, oval } from './art.js';
+import { TAU, oval, mix } from './art.js';
 const dot = (c, q, x, y, r) => { c.fillStyle = q; oval(c, x, y, r); c.fill(); };
 
 // body, head: painted onto the coat. band: rings around the legs. eye: a dark patch around it
@@ -22,7 +22,18 @@ export const PATTERNS = {
 
 const leafShape = (c, x, y, a, l, q) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = q; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(l * 0.5, -l * 0.42, l, 0); c.quadraticCurveTo(l * 0.5, l * 0.42, 0, 0); c.fill(); c.restore(); };
 const five = (c, x, y, r, q) => { c.fillStyle = q; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10 + 0.2, k = i % 2 ? r * 0.5 : r; c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } c.closePath(); c.fill(); };
-// head: on top of the hair. neck: around it. back: on the body, in front of everything. u = the unicorn, for things that move
+// Big wings of a Pegasus: an arm that rises from the shoulder, long feathers fanned out at its end, shorter ones along it, small ones on top.
+// Spread and beating in the air, folded along the body on the ground. x, y = the shoulder, rows = colours of the long, the shorter and the small feathers with the arm
+const feather = (c, x, y, a, l, w, q) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = q; c.beginPath(); c.moveTo(1, -w * 0.42); c.bezierCurveTo(-l * 0.4, -w * 0.62, -l * 0.8, -w * 0.5, -l, w * 0.16); c.bezierCurveTo(-l * 0.86, w * 0.52, -l * 0.4, w * 0.58, 1, w * 0.42); c.closePath(); c.fill(); c.restore(); };
+function wing(c, u, x, y, rows, p, far) { const o = u.wing, beat = Math.sin(u.t * 8.6 + far * 0.35), up = mix(0.34, 0.95 + 0.5 * beat, o) + (o < 0.1 ? Math.sin(u.t * 1.8) * 0.03 : 0), arm = mix(15, 21, o), wx = -Math.cos(up) * arm, wy = -Math.sin(up) * arm, tip = up + mix(-0.42, 0.08 + 0.3 * beat, o), [long, mid, small] = rows.map(q => p ?? q), at = f => [wx * f, wy * f];
+  c.save(); c.translate(x, y); c.rotate(far * 0.16 * o);
+  for (let i = 0; i < 5; i++) { const f = 1 - i / 5; feather(c, ...at(0.1 + 0.82 * f), mix(-0.06 - 0.1 * (1 - f), tip - 1.02 - 0.42 * (1 - f), o), mix(24, 25, o) - 5 * (1 - f), 8.4, long); } // along the arm
+  for (let i = 5; i >= 0; i--) { const f = i / 5; feather(c, wx, wy, mix(-0.04 - 0.13 * f, tip - 0.98 * f, o), mix(33, 41, o) * (1 - 0.3 * f * f) * (i ? 1 : 0.95), 8, long); } // the long ones
+  for (let i = 0; i < 4; i++) { const f = 1 - i / 4; feather(c, ...at(0.14 + 0.78 * f), mix(-0.04 - 0.1 * (1 - f), tip - 1.0 - 0.36 * (1 - f), o), 15 - 2 * (1 - f), 7.6, mid); }
+  for (let i = 4; i >= 0; i--) { const f = i / 4; feather(c, wx, wy, mix(-0.02 - 0.12 * f, tip - 0.96 * f, o), mix(20, 25, o) * (1 - 0.24 * f), 7.4, mid); }
+  for (let i = 3; i >= 0; i--) { const f = i / 3; feather(c, wx, wy, mix(0, tip - 0.9 * f, o), 12, 6.6, small); }
+  c.strokeStyle = small; c.lineWidth = 8.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0.6); c.quadraticCurveTo(wx * 0.35 + 1.6 * o, wy * 0.7 - 1, wx, wy); c.stroke(); c.restore(); }
+// far: behind the body. head: on top of the hair. neck: around it. back: on the body, in front of everything. u = the unicorn, for things that move
 export const WEAR = {
   flower: { head: (c, b, d, u, p) => { for (let i = 0; i < 5; i++) { const a = i * TAU / 5 - 0.3; dot(c, p ?? d.tint, -1 + Math.cos(a) * 3.3, -12.6 + Math.sin(a) * 3.3, 2.7); } dot(c, p ?? d.rim ?? '#ffcf3f', -1, -12.6, 2.1); } },
   clover: { head: (c, b, d, u, p) => { c.save(); c.translate(-1.6, -13.4); c.rotate(-0.3); for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * TAU / 4 + 0.78); c.fillStyle = p ?? (i % 2 ? '#3f9f48' : '#58b957'); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(6.4, -2.4, 7.6, -6.6, 3.4, -6.8); c.quadraticCurveTo(1, -6.6, 0, -4.6); c.quadraticCurveTo(-1, -6.6, -3.4, -6.8); c.bezierCurveTo(-7.6, -6.6, -6.4, -2.4, 0, 0); c.fill(); c.restore(); } c.restore(); } },
@@ -40,5 +51,6 @@ export const WEAR = {
   shades: { head: (c, b, d, u, p) => { b(-1, -6.6, 9, 1.5, '#2a2333', 0); b(6, -7.4, 10.4, 6.4, '#2a2333', 1.2); b(16, -7, 2.4, 1.5, '#2a2333', 0); if (!p) { b(7.6, -6.2, 3, 1.3, '#ff5fb4', 0.3); b(11.2, -6.2, 2, 1.3, '#3fd8ff', 0.3); } } },
   crown: { head: (c, b, d, u, p) => { c.save(); c.translate(0.6, -15.4); c.rotate(-0.14); for (const x of [-6.6, -1.6, 3.4]) b(x, -6.4, 3.4, 7, '#f7c52e', 0.4); b(-6.6, -1.6, 13.4, 4.6, '#f7c52e', 0.6); if (!p) { b(-4.8, -0.2, 2, 2, '#e0243f', 0.4); b(-0.9, -0.2, 2, 2, '#2f9fe0', 0.4); b(3, -0.2, 2, 2, '#e0243f', 0.4); } c.restore(); } },
   wings: { back: (c, b, d, u, p) => { const up = u.what === 'fly' ? Math.sin(u.t * 8) * 0.42 : u.what === 'dive' || u.what === 'slide' ? -0.5 : u.what === 'sleep' ? -0.6 : Math.sin(u.t * 2) * 0.06 - 0.3; c.save(); c.translate(0, -21); c.rotate(0.42 + up); for (const [l, a, w] of [[20, 0.5, 5], [18, 0.22, 5.4], [14, -0.08, 5]]) { c.save(); c.rotate(a); b(-l, -w / 2, l, w, d.tint, 2.2); if (!p) b(-l + 1.6, w / 2 - 1.5, l - 3, 1, d.rim, 0.5); c.restore(); } c.restore(); }, spikes: true },
+  pegasus: { far: (c, b, d, u, p) => wing(c, u, 6, -25, d.under, p, 1), back: (c, b, d, u, p) => { if (d.moon && !p) { c.fillStyle = d.moon; c.beginPath(); c.arc(-14, -14.6, 3.6, 0.9, 5.4); c.arc(-12.2, -15.6, 3, 4.9, 1.3, true); c.closePath(); c.fill(); } wing(c, u, 2, -22.6, d.wings, p, 0); } },
   bee: { head: (c, b, d, u, p) => { c.strokeStyle = p ?? '#3a2f2a'; c.lineWidth = 1.3; for (const [x, y] of [[-3.6, -24], [3.4, -25]]) { c.beginPath(); c.moveTo(0.6, -14); c.quadraticCurveTo(x * 0.4, -20, x, y); c.stroke(); dot(c, p ?? '#3a2f2a', x, y, 1.9); } }, back: (c, b, d, u, p) => { if (d.pattern !== 'bee') return; const f = u.what === 'fly' ? Math.sin(u.t * 34) * 0.4 : -0.25; c.save(); c.translate(-3, -26); for (const a of [-2.35, -1.85]) { c.save(); c.rotate(a - f * 0.6); c.fillStyle = p ?? (a < -2 ? '#cfeef7' : '#eefafd'); oval(c, 8.4, 0, 8.4, 4.4); c.fill(); c.restore(); } c.restore(); } },
 };

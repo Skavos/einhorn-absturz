@@ -7,9 +7,11 @@ Läuft im Browser, auch ohne Internet. Kein Konto, keine Werbung, keine Daten ge
 ## So geht es
 - **Drücken**, wenn es bergab geht, **loslassen** vor dem Anstieg. Wer in der Luft drückt, stürzt ab und sollte bergab landen.
 - Schnell genug: Der **Schweif** erscheint, solange er da ist, zählen alle Punkte doppelt.
-- **Punkte:** 1 je Meter, 20 für einen guten Rutscher, 20 für eine Wolke, 200 für die nächste Landschaft.
+- **Punkte:** 1 je Meter, 20 für einen guten Rutscher, 20 für eine Wolke, 200 für die nächste Landschaft, 100 für einen Pegasus.
 - **19 Landschaften**, die ineinander übergehen, etwa alle zwei Minuten eine andere. Acht muss man erst entdecken, vier sind selten: Vulkan, Wolkenland, Sternenland, Regenbogenland. Die erste Runde beginnt auf der Wiese, danach jede woanders.
-- **47 Einhörner**, zwei davon sind Schweine. Elf sind von Anfang an da, die anderen schaltet man frei. Zu jeder Landschaft gehört eins.
+- **50 Einhörner und ein Ferkel**. Zwölf sind von Anfang an da, die anderen schaltet man frei. Zu jeder Landschaft gehört eins.
+- **Drei Legendäre** mit großen Flügeln: Morgenrot, Mondlicht und Nordlicht. Ganz selten fliegt eins am Himmel mit. Wer es im Flug berührt, hat es.
+- **Am Wegrand** leben kleine Tiere, in jeder Landschaft andere: Schnecken, Hasen, Igel, Krebse, Pinguine. Sie erschrecken ein bisschen, wenn man vorbeisaust. Hier und da blüht eine Blumenwiese.
 - **Tag und Nacht** wechseln sich ab, beenden aber nichts. Wer die Seite schließt, reitet später weiter.
 
 ## Aufs iPhone

@@ -16,10 +16,10 @@ const show = s => { screen = document.body.dataset.screen = s; };
 
 const here = () => ride.land.at(ride.x);
 function fresh(from) { // a new ride, or the one that waits; the unicorn stands on top of a hill. The very first begins on the meadow, after that never twice running in the same landscape
-  const id = store.rides ? beginning(store.seen, store.land) : 'wiese'; ride = new Ride(Math.floor(Math.random() * 1e9), from, id, unseen([...store.seen, id])); top = from?.top ?? store.best; news = []; dress(); view.land(ride.land); rest = 0; gone = 0; shown = -1; was = { x: ride.x, y: ride.y }; sound.full = false; $('found').textContent = '';
+  const id = store.rides ? beginning(store.seen, store.land) : 'wiese'; ride = new Ride(Math.floor(Math.random() * 1e9), from, id, unseen([...store.seen, id])); top = from?.top ?? store.best; news = []; ride.mine = store.free; dress(); view.land(ride.land); rest = 0; gone = 0; shown = -1; was = { x: ride.x, y: ride.y }; sound.full = false; $('found').textContent = '';
   const k = ride.land.isle(ride.isle).keys; signs = !from && store.slides < 6 ? [0, 2, 4].flatMap(i => [{ x: mix(k[i].x, k[i + 1].x, i ? 0.14 : 0.4), text: 'Drücken', tilt: 0.05 }, { x: k[i + 1].x + 34, text: 'Loslassen', tilt: -0.05 }]).map(q => ({ ...q, y: ride.land.ground(q.x).y })) : [];
 }
-function dress() { unicorn = new Unicorn(design()); trail = new Trail(design().trail); trail.moved = ride.land.moved; }
+function dress() { unicorn = new Unicorn(design()); trail = new Trail(design().trail, design().style); trail.moved = ride.land.moved; }
 function home() { keep(); fresh(store.ride); show('home'); sound.turn('day'); const q = store.ride; $('start').textContent = q ? 'Drücken und weiterreiten' : 'Drücken und losrutschen'; $('best').textContent = q ? `${here().look.name}, ${number(q.points)} Punkte` : store.best ? `Bestleistung ${number(store.best)}` : ''; $('keep').hidden = !(store.rides >= 2 && /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone); switches(); $('open-stable').replaceChildren('Einhörner', Object.assign(document.createElement('small'), { textContent: count() })); }
 const count = () => `${UNICORNS.filter(u => open(u, store.free)).length} von ${UNICORNS.length}`;
 // Everything is written down while riding: nothing is lost when the app is closed, and the ride waits
@@ -43,13 +43,13 @@ function finish() {
 }
 function portrait(cv, u, w, h, locked, bare) { // the unicorn with its trail behind it
   const d = 2, c = cv.getContext('2d'); cv.width = w * d; cv.height = h * d; c.scale(d, d); const s = h / 92; c.translate(w * 0.5, h * 0.84); c.scale(s, s);
-  const t = new Trail(locked ? u.trail.map(() => '#8fc4d6') : u.trail); for (let k = 0; k <= 60; k++) { const f = k / 60; t.follow(1 / 60, -104 + f * 98, 6 - 24 * Math.sin(f * 1.7), true, 0.1); } if (!bare) t.draw(c);
+  const t = new Trail(locked ? u.trail.map(() => '#8fc4d6') : u.trail, locked ? null : u.style); for (let k = 0; k <= 60; k++) { const f = k / 60; t.follow(1 / 60, -104 + f * 98, 6 - 24 * Math.sin(f * 1.7), true, 0.1); } if (!bare) t.draw(c);
   const q = new Unicorn(u); for (let i = 0; i < 50; i++) q.move(1 / 60, { what: 'stand', speed: 0 }); c.translate(14, 0); q.draw(c, 1.05, locked ? '#5f9fb5' : undefined);
 }
 let from = 'home';
 function stable() { // all unicorns, those still to come as shadows with their task
   from = screen; show('stable'); const has = sums(ride, store), late = []; $('count').textContent = count();
-  $('boxes').replaceChildren(...UNICORNS.map((u, i) => { const b = document.createElement('button'), cv = document.createElement('canvas'), can = open(u, store.free), paint = () => portrait(cv, u, 156, 104, !can); if (i < 6) paint(); else late.push(paint); b.append(cv, u.name); if (!can) { const s = document.createElement('small'); s.textContent = task(u, has); b.append(s); b.disabled = true; } b.setAttribute('aria-pressed', store.pick === u.id); b.onclick = () => { store.pick = u.id; save(store); sound.play('tap'); for (const q of $('boxes').children) q.setAttribute('aria-pressed', q === b); }; return b; })); $('stable').scrollTop = 0;
+  $('boxes').replaceChildren(...UNICORNS.map((u, i) => { const b = document.createElement('button'), cv = document.createElement('canvas'), can = open(u, store.free), paint = () => portrait(cv, u, 156, 104, !can); if (i < 6) paint(); else late.push(paint); b.append(cv, u.name); if (!can || u.legend) { const s = document.createElement('small'); s.textContent = can ? 'Legendär' : task(u, has); b.append(s); } b.disabled = !can; b.setAttribute('aria-pressed', store.pick === u.id); b.onclick = () => { store.pick = u.id; save(store); sound.play('tap'); for (const q of $('boxes').children) q.setAttribute('aria-pressed', q === b); }; return b; })); $('stable').scrollTop = 0;
   const more = () => { for (let i = 0; i < 2; i++) late.shift()?.(); if (late.length && screen === 'stable') requestAnimationFrame(more); }; requestAnimationFrame(more);
 }
 const task = (u, has) => u.task.text + (GROWS.includes(u.task.key) && has[u.task.key] ? `, bisher ${has[u.task.key]}` : ''), back = () => { if (from === 'pause') { dress(); show('pause'); } else home(); };
@@ -77,6 +77,8 @@ function happened(e) {
   else if (e.kind === 'fade') sound.full = false;
   else if (e.kind === 'cloud') { sound.play('cloud'); view.word(`+${ride.rainbow ? 40 : 20}`, e.cloud.x, e.cloud.y + 40); view.burst(e.cloud.x, e.cloud.y, 9, ['#ffffff', '#eef7fb'], { vx: v * 0.2, vy: 0, shape: 'drop', size: 8 }); }
   else if (e.kind === 'enter') { store.through[e.before] = (store.through[e.before] ?? 0) + 1; const found = see(e.id); keep(); sound.play('enter'); view.word(`${found ? 'Neu: ' : ''}${landOf(e.id).name}`, e.x + 16, e.y + 62, true); }
+  else if (e.kind === 'legend') { sound.play('legend'); view.word('Ein Pegasus!', e.x + 16, e.y + 62, true); }
+  else if (e.kind === 'caught') { const u = UNICORNS.find(q => q.id === e.id); sound.play('free'); view.burst(e.x + 20, e.y + 30, 26, [...u.trail.slice(0, 4), '#ffffff'], { vx: v * 0.7, vy: 60, wide: 420, up: 300, shape: 'star', life: 1.2, size: 5 }); if (view.flyer) view.flyer.fresh = e.fresh; if (e.fresh) { store.free.push(e.id); news.push(e.id); keep(); $('found').textContent = `Neu: ${u.name}`; } else view.word(`+${ride.rainbow ? 200 : 100}`, e.x + 16, e.y + 62); }
   else if (e.kind === 'night') sound.turn('night', 1.6); else if (e.kind === 'morning') sound.turn('day', 1.6);
 }
 function frame(now) {

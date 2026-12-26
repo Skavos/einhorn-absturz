@@ -6,8 +6,11 @@
 | Keine Münzen | Wunsch |
 | Schweif kommt durch Schwung, nicht nach drei guten Rutschern | So hat der Nutzer es beschrieben. Im Vorbild löst eine Reihe von drei das „Fieber“ mit doppelten Punkten aus. Schwung ist Tempo und Höhe zusammen (`swing`). Nach Tempo allein flackerte der Schweif, weil es oben auf hohen Hügeln kurz langsam wird. |
 | Einhorn aus Klötzen, Mähne und Schweif weich | Wunsch. Verworfen: rundes Einhorn mit großen Augen („Glubschaugen“), Mähne aus Klötzen, Mähne aus einzelnen Zacken, Einhorn aus kleinen Pixeln mit großem Kopf, das alte mit kürzerem Körper (Kopf wirkte zu groß). „Genau die alten“ bleiben, nur die Mähne ist auf Wunsch voller: Im Flug hob sie sich vom Hals ab, und der sah kahl aus. Noch buschiger war zu groß und ist verworfen. |
-| 47 Einhörner, elf offen | Wunsch: „ganz viele“, etwas freischalten, Gefühl von Fortschritt. Aufgaben gelten für das, was man beim Spielen ohnehin tut. |
+| 50 Einhörner und ein Ferkel, zwölf offen | Wunsch: „ganz viele“, etwas freischalten, Gefühl von Fortschritt. Aufgaben gelten für das, was man beim Spielen ohnehin tut. |
 | Zwei Schweine mit Horn, dazu ein Bauernhof mit Schweinen | Wunsch. Runder Bauch, Rüssel, Schlappohr und Ringelschwanz, sonst gebaut wie die Einhörner. |
+| Ferkel als eigenes Tier, ohne Horn und Mähne | Wunsch: ein richtiges Schwein wie auf dem Bauernhof, das alte Schwein bleibt daneben unverändert. Der Schweif ist ein Ringelschwanz aus Schleifen mit Herzchen. |
+| Drei Legendäre, die man am Himmel berührt | Wunsch: Pegasus als Einhorn, „ganz selten“. Kein Glück beim Freischalten und keine Aufgabe, sondern ein seltener Moment. Mit Testspielern gemessen: Wer nie drückt, berührt 3 von 100, Anfänger 78, Geübte 91. Ein größerer Treffbereich war zu leicht (Anfänger 97). Ob im Abschnitt eins kommt, steht mit der Nummer der Runde fest. |
+| Kleine Tiere, Blumenwiesen, Blütenblätter | Wunsch: mehr Liebe zum Detail, aber fein und nicht überladen. Darum höchstens ein Tier auf 760 Einheiten und zwischen den Blumenwiesen weniger Blumen als vorher. Die Tiere reagieren nur, sie bringen keine Punkte. |
 | Blumen und Bäume weich gezeichnet | Wunsch: keine Blumen aus Klötzen |
 | Jedes Einhorn mit eigener Schweiffarbe | Wunsch |
 | Hügel aus Kreisbögen, sieben Figuren (`FIGURES`) | Wunsch: tiefer, kugeliger, ausgeschwungen, nicht alle gleich groß. Verworfen: gleichmäßige Kosinus-Wellen, die sahen langweilig aus. |

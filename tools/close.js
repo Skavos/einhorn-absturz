@@ -1,5 +1,5 @@
-// All unicorns close up, standing and flying: node tools/shot.mjs tools/close.js shots/close.png 1500 2000
+// All unicorns close up, standing and flying: node tools/shot.mjs tools/close.js shots/close.png 1500 2230
 import { Unicorn } from '../src/unicorn.js'; import { UNICORNS } from '../src/unicorns.js';
-const R = devicePixelRatio, W = 1500, H = 2000, cv = document.body.appendChild(document.createElement('canvas')); cv.width = W * R; cv.height = H * R; cv.style.width = W + 'px'; const c = cv.getContext('2d'); c.scale(R, R); c.fillStyle = '#a8def0'; c.fillRect(0, 0, W, H);
+const R = devicePixelRatio, W = 1500, H = 2230, cv = document.body.appendChild(document.createElement('canvas')); cv.width = W * R; cv.height = H * R; cv.style.width = W + 'px'; const c = cv.getContext('2d'); c.scale(R, R); c.fillStyle = '#a8def0'; c.fillRect(0, 0, W, H);
 const put = (d, x, y, s, o, n = 60, plain) => { const u = new Unicorn(d); u.blink = 99; for (let i = 0; i < n; i++) u.move(1 / 60, o); c.save(); c.translate(x, y); u.draw(c, s, plain); c.restore(); };
 UNICORNS.forEach((d, i) => { const X = (i % 6) * 250, Y = Math.floor(i / 6) * 246 + 118; c.fillStyle = '#62bd38'; c.fillRect(X, Y, 250, 14); put(d, X + 78, Y, 1.7, { what: 'stand' }, 60 + i * 7); put(d, X + 170, Y + 92, 1.5, { what: 'fly', speed: 0.7, turn: -0.12 }, 60 + i * 7); c.fillStyle = '#1d3b24'; c.font = '700 15px sans-serif'; c.fillText(d.name, X + 6, Y + 32); });

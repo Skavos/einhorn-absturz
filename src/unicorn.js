@@ -3,6 +3,8 @@
 // Its place is between the hooves on the ground, x points forwards, y down. About 75 units long, view.js scales it.
 import { TAU, mix, clamp, blob } from './art.js';
 import { PATTERNS, WEAR } from './wear.js';
+import { piglet } from './pig.js';
+import { star } from './star.js';
 
 const POSES = { // near and far front leg, near and far hind leg (0 = straight down, plus = forwards), body height, neck and chin turn, length
   stand: { f1: 0, f2: 0, h1: 0, h2: 0, up: 0, neck: 0, chin: 0, ear: 0, long: 1 },
@@ -24,11 +26,11 @@ const TAIL = {
 };
 
 export class Unicorn {
-  constructor(design) { this.design = design; this.p = { ...POSES.stand }; this.turn = 0; this.beat = 0; this.squash = 0; this.push = 0; this.blink = 2; this.t = 0; this.joy = 0; this.shut = 0; this.wind = 0; this.late = 0; this.before = 0; this.roll = 0; this.hop = 0; this.idle = 2.5; }
+  constructor(design) { this.design = design; this.p = { ...POSES.stand }; this.turn = 0; this.beat = 0; this.squash = 0; this.push = 0; this.blink = 2; this.t = 0; this.joy = 0; this.shut = 0; this.wind = 0; this.late = 0; this.before = 0; this.roll = 0; this.hop = 0; this.idle = 2.5; this.wing = 0; }
   // what: name of the pose; turn: angle of the body; speed: 0 to 1; joy: 0 or 1
   move(dt, { what, turn = 0, speed = 0, joy = 0 }) {
     const to = POSES[what], soft = r => 1 - Math.exp(-dt * r), k = soft(what === 'sleep' ? 4 : 13), still = what === 'sleep' || what === 'stand'; for (const q in to) this.p[q] = mix(this.p[q], to[q], k);
-    this.what = what; this.t += dt; this.beat += dt * (what === 'walk' ? 12 : what === 'fly' ? 7 : 0); this.turn += Math.atan2(Math.sin(turn - this.turn), Math.cos(turn - this.turn)) * soft(16);
+    this.wing = mix(this.wing, what === 'fly' ? 1 : what === 'slide' ? 0.42 : what === 'dive' ? 0.2 : 0, soft(9)); this.what = what; this.t += dt; this.beat += dt * (what === 'walk' ? 12 : what === 'fly' ? 7 : 0); this.turn += Math.atan2(Math.sin(turn - this.turn), Math.cos(turn - this.turn)) * soft(16);
     this.push += (-this.squash * 420 - this.push * 17) * dt; this.squash += this.push * dt; this.joy = mix(this.joy, joy, soft(9)); this.wind = mix(this.wind, still ? 0 : Math.max(0.12, speed), soft(6));
     this.shut = mix(this.shut, what === 'sleep' ? 1 : 0, soft(6)); if ((this.blink -= dt) < -0.13) this.blink = 1.6 + Math.random() * 3;
     this.roll = what === 'fly' ? Math.max(0, this.roll - dt / 0.85) : this.roll && this.roll < 0.5 ? Math.max(0, this.roll - dt * 5) : 0; // cut short when it dives or lands
@@ -47,6 +49,7 @@ export class Unicorn {
       for (let k = n; k > 0; k--) { const part = k / n, edge = q.out.map((o, i) => { const a = at(o, i), b = at(q.in[i], i); return [mix(b[0], a[0], part), mix(b[1], a[1], part)]; }), back = q.in.map((o, i) => at(o, i)).reverse(); c.fillStyle = plain ?? d.mane[k - 1]; blob(c, [...edge, at(q.tip, m, k - 1 - (n - 1) / 2), ...back]); c.fill(); } };
     const s = clamp(this.squash, -0.3, 0.3); c.save(); c.scale(size, size); c.rotate(this.turn); if (this.roll) { const u = 1 - this.roll; c.translate(0, -24); c.rotate(-TAU * u * u * (3 - 2 * u)); c.translate(0, 24); } if (this.hop) c.translate(0, -44 * this.hop * (1 - this.hop)); c.scale((1 - s * 0.6) * p.long, (1 + s) / Math.sqrt(p.long)); c.translate(0, -p.up - (this.what === 'walk' ? Math.abs(Math.sin(beat)) * 3.5 : 0));
     const breath = this.what === 'sleep' ? 0.5 + Math.sin(this.t * 1.9) * 0.5 : 0;
+    if (d.farm) { piglet(this, c, box, plain, breath); c.restore(); return; } wear?.far?.(c, box, d, this, plain);
     if (d.pig) { const w = this.wind; c.save(); c.translate(-21, -20); c.scale(1.25, 1.25); c.rotate(Math.sin(this.t * (4 + w * 8)) * 0.12 - w * 0.12); c.strokeStyle = plain ?? d.nose; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(1, 1); c.bezierCurveTo(-9 - w * 3, 3, -9 - w * 3, -9, -4 - w * 2, -8); c.bezierCurveTo(1, -7, -4, 3, -14 - w * 7, -1.4); c.stroke(); c.restore(); } else hair(TAIL, 1.4); // a pig has a curly tail
     leg(-12, p.h2 + Math.sin(beat + 0.6) * stride, true); leg(11, p.f2 + Math.sin(beat + 3.7) * stride, true);
     if (d.spikes) for (const x of [-17.5, -10.5, -3.5]) { c.save(); c.translate(x, -27); c.rotate(Math.PI / 4); box(-3, -3, 6, 6, d.spikes, 0.6); c.restore(); }
@@ -67,4 +70,4 @@ export class Unicorn {
     wear?.head?.(c, box, d, this, plain); c.restore(); wear?.neck?.(c, box, d, this, plain); c.restore(); wear?.back?.(c, box, d, this, plain); c.restore();
   }
 }
-export function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * 0.46 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+export { star } from './star.js';

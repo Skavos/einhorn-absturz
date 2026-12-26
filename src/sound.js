@@ -42,7 +42,7 @@ export class Sound {
     if (!this.a || this.a.state !== 'running' || !this.store.sounds) return; const t = this.a.currentTime + 0.01, ring = (p, d, v = 0.4) => this.ring(p, t + d, v);
     if (kind === 'land') this.puff(t, 420, 110, 0.16, 0.22 * n); else if (kind === 'slide') { const i = Math.min(STEPS.length - 1, n - 1); ring(STEPS[i], 0); ring(STEPS[i] + 7, 0.07, 0.22); }
     else if (kind === 'rainbow') [72, 76, 79, 84, 88, 91].forEach((p, i) => ring(p, i * 0.055, 0.24)); else if (kind === 'cloud') { this.puff(t, 1800, 500, 0.3, 0.13); ring(88, 0, 0.2); ring(93, 0.06, 0.16); }
-    else if (kind === 'enter') [67, 72, 76].forEach((p, i) => ring(p, i * 0.1, 0.28)); else if (kind === 'free') [72, 76, 79, 84, 79, 84, 88].forEach((p, i) => ring(p, i * 0.09, 0.26)); else if (kind === 'tap') ring(79, 0, 0.14);
+    else if (kind === 'enter') [67, 72, 76].forEach((p, i) => ring(p, i * 0.1, 0.28)); else if (kind === 'legend') [91, 88, 84, 88, 91, 93].forEach((p, i) => ring(p, i * 0.13, 0.22)); else if (kind === 'free') [72, 76, 79, 84, 79, 84, 88].forEach((p, i) => ring(p, i * 0.09, 0.26)); else if (kind === 'tap') ring(79, 0, 0.14);
   }
 }
 export const LOUD = 0.55; // all parts together stay well below the point where it would distort (test)

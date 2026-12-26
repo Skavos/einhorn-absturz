@@ -21,13 +21,15 @@ Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag
 
 ## Aussehen
 - **Einhörner nicht ändern** (auf Wunsch „genau die alten“, nur mit vollerer Mähne): eckige Klötze, kleine Augen, nur Mähne und Schwanz weich, klein im Bild. Die Mähne wächst bis unten am Hals, auch im Flug, und bleibt genau so voll.
-- **Schweine** (auf Wunsch, wichtig): `pig` in `unicorns.js`, mit Rüssel, Schlappohr und Ringelschwanz. Das erste ist von Anfang an da.
+- **Schweine** (auf Wunsch, wichtig): `pig` in `unicorns.js`, mit Rüssel, Schlappohr und Ringelschwanz. Das erste ist von Anfang an da und bleibt genau so (auf Wunsch). Das **Ferkel** (`farm`, `pig.js`) ist ein richtiges Schwein ohne Horn und Mähne, wie die auf dem Bauernhof. Sein Schweif ringelt sich, mit Herzchen (`curl` in `trail.js`).
+- **Drei Legendäre** (`legend`, `pegasus.js`, auf Wunsch): Einhörner mit großen Flügeln, stehen ganz hinten. Etwa alle 13 Minuten fliegt eins 14 Sekunden lang voraus, wer es berührt, hat es. Zuerst kommen die, die noch fehlen. Sie fliegen nicht besser als andere.
+- **Kleine Tiere und Blumenwiesen** (`critters.js`, `bloom` in `meadow.js`, auf Wunsch „fein, nicht überladen“): höchstens ein Tier je 760 Einheiten, auf flachen Stellen, passend zur Landschaft (`LIVES`). Zwischen den Blumenwiesen steht dafür weniger.
 - **Jedes Einhorn** hat eigene Farben für Mähne und Schweif (Test).
 - **19 Landschaften** (`lands.js`) gehen ohne Unterbrechung ineinander über, **keine Inseln, kein Wasser** (auf Wunsch). Jede dauert etwa zwei Minuten, vier sind selten (`course.js`). Der Anfang wird nicht ausgesucht: zuerst die Wiese, danach zufällig und nie zweimal dieselbe hintereinander (`begin`). Jede mag eine Hügelform etwas mehr (`likes`) und schaltet ihr eigenes Einhorn frei (Test). Boden in Streifen, oben Gras, Sand, Schnee oder Zuckerguss, weich gezeichnete Pflanzen (`plants.js`), keine Klötze. Die Wiese ist saftig grün mit dicken Halmen.
 - **Hügel** sind Kreisbögen: tiefe runde Schalen, Kuppeln, groß und verschieden hoch (`FIGURES` in `hills.js`), nie gleichmäßige Wellen.
 - **Leicht und viel in der Luft** (auf Wunsch): Anfänger fliegen über die Hälfte der Zeit, der erste Sprung kommt nach zwei Sekunden. Von oben geht es schnell und steil wieder hinunter (Test).
 - **Die Runde endet nie von selbst**, nur mit dem X. Die Nacht kommt und geht und ändert nur das Bild.
-- **Fortschritt:** 47 Einhörner, elf offen. Ein neues galoppiert sofort durchs Bild, am Ende steht, welches als Nächstes kommt.
+- **Fortschritt:** 51 Tiere, zwölf offen. Ein neues galoppiert sofort durchs Bild, am Ende steht, welches als Nächstes kommt.
 - Wolken mit Gesicht kann man berühren, blasse Wolken sind Hintergrund.
 - Nur flache Farben, keine Verläufe und Schatten.
 - Eine Schrift: Grandstander. Eine gefüllte Hauptaktion je Seite. Tippziele ≥ 48 px. Texte kurz, keine Zeichen statt Wörtern.
@@ -35,7 +37,7 @@ Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag
 
 ## Technik
 - Reines JavaScript, Canvas, esbuild, keine weiteren Abhängigkeiten ohne Grund.
-- `hills.js`, `course.js`, `ride.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js`, `tones.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
+- `hills.js`, `course.js`, `ride.js`, `pegasus.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js`, `tones.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
 - Hügel werden in Stücken einmal gemalt und dann nur kopiert (`meadow.js`), in kleinen Schritten im Voraus. Weit draußen rückt das ganze Land unbemerkt zurück (`nearer`), sonst verlieren die Zahlen ihre Feinheit.
 - **Musik** wird einmal fertig gerechnet (`tones.js`) und dann abgespielt, einzelne Töne im laufenden Spiel haben geknackt.
 - **iPhone:** Ton erst nach dem Loslassen des ersten Fingers, `touchstart` wird verhindert (Lupe, Zoom), Ränder über `env(safe-area-inset-*)`. Nichts darf nur in Chrome gehen.
