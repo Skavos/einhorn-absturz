@@ -9,6 +9,8 @@
     "build": "node tools/build.mjs",
     "bots": "node tools/bots.mjs",
     "look": "node tools/look.mjs",
+    "lands": "node tools/lands.mjs",
+    "pick": "node tools/pick.mjs",
     "fast": "node tools/fast.mjs"
   },
   "devDependencies": {

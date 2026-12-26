@@ -13,9 +13,9 @@ const POSES = { // near and far front leg, near and far hind leg (0 = straight d
 };
 // Hair is one smooth shape in coloured stripes. Each has two outlines: hanging down at rest and streaming back in the wind.
 // out = the outer edge from root to tip, in = the edge along the neck; stripes lie between the two
-const MANE = {
-  out: [[[8, -12], [8, -12]], [[1, -16.5], [0, -17]], [[-7, -14.5], [-10, -17]], [[-12, -6], [-20, -14.5]], [[-12.5, 4], [-29, -13]], [[-14.5, 13], [-37, -12]]],
-  in: [[[8, -10.5], [8, -10.5]], [[4, -8], [3, -8]], [[0, -3], [-2, -4]], [[-1, 4], [-9, -2]], [[-3, 11], [-19, -2.5]], [[-8, 17], [-30, -4]]], tip: [[-19, 21], [-46, -9]], fan: [[-2.2, -3.4], [-1, -3.6]],
+const MANE = { // it grows from the crown all the way down the neck, so the neck is never bare
+  out: [[[8, -12], [8, -12]], [[0, -17.5], [0, -18]], [[-9, -15.5], [-11, -19.5]], [[-15, -6.5], [-22, -18.5]], [[-16.5, 4.5], [-33, -16]], [[-18, 14.5], [-42, -13]]],
+  in: [[[8, -10.5], [8, -10.5]], [[4, -8], [2, -6]], [[1, -2], [-1, 3]], [[0, 6], [-5, 13]], [[-2, 14], [-18, 13]], [[-7, 20], [-32, 7]]], tip: [[-21, 24], [-50, -5]], fan: [[-2.6, -3.6], [-0.6, -5.2]],
 };
 const TAIL = {
   out: [[[-18, -26], [-18, -26]], [[-26, -27], [-28, -28]], [[-32, -22], [-38, -28]], [[-35.5, -14.5], [-48, -26]]],

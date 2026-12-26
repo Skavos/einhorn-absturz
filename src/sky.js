@@ -9,7 +9,10 @@ const DAY = [ // from night to noon
   { at: 0.62, sky: '#a8def0', low: '#dff4ee', far: '#a5d7bd', near: '#86cc92', sea: '#3fa9cf', wave: '#bfeaf3', sun: '#ffe57a', ring: '#bfe8f2', cloud: '#ffffff', tint: null },
   { at: 1, sky: '#8fd3f2', low: '#d3f1f3', far: '#9bd3c1', near: '#7dca90', sea: '#329fce', wave: '#b5e8f6', sun: '#ffe15e', ring: '#abe0f5', cloud: '#ffffff', tint: null },
 ];
-export function light(day) { const i = Math.max(0, DAY.findIndex((q, n) => n === DAY.length - 1 || day < DAY[n + 1].at)), a = DAY[i], b = DAY[Math.min(DAY.length - 1, i + 1)], t = b === a ? 0 : clamp((day - a.at) / (b.at - a.at)), out = {}; for (const k in a) if (k !== 'at') out[k] = k === 'tint' ? (a.tint || b.tint ? blend(a.tint ?? '#ffffff', b.tint ?? '#ffffff', t) : null) : blend(a[k], b[k], t); return out; }
+const mid = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
+// A landscape brings its own colours for the day, towards evening they pass into the ones all share
+let kept, rows; const table = own => { if (own !== kept) { kept = own; rows = DAY.map(q => q.at > 0.5 ? { ...q, ...own } : { ...q, ...Object.fromEntries(['far', 'near', 'sea'].filter(k => own[k]).map(k => [k, mid(q[k], own[k], q.at > 0.3 ? 0.6 : q.at > 0.1 ? 0.25 : 0)])) }); } return rows; };
+export function light(day, own = {}) { const D = table(own), i = Math.max(0, D.findIndex((q, n) => n === D.length - 1 || day < D[n + 1].at)), a = D[i], b = D[Math.min(D.length - 1, i + 1)], t = b === a ? 0 : clamp((day - a.at) / (b.at - a.at)), out = {}; for (const k in a) if (k !== 'at') out[k] = k === 'tint' ? (a.tint || b.tint ? blend(a.tint ?? '#ffffff', b.tint ?? '#ffffff', t) : null) : blend(a[k], b[k], t); return out; }
 
 export function cloud(c, x, y, s, q, face, t = 0) { // flat below, plump above
   c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = q; c.beginPath(); c.moveTo(-46, 17); c.bezierCurveTo(-68, 17, -68, -10, -46, -9); c.bezierCurveTo(-46, -31, -18, -36, -11, -21); c.bezierCurveTo(0, -42, 32, -36, 32, -13); c.bezierCurveTo(60, -19, 67, 17, 44, 17); c.closePath(); c.fill();

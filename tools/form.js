@@ -1,0 +1,4 @@
+// The shape of the land alone, three rows of two islands
+import { Land } from '../src/hills.js';
+const cv = document.body.appendChild(document.createElement('canvas')); cv.width = 1500; cv.height = 900; const c = cv.getContext('2d'); c.fillStyle = '#a8def0'; c.fillRect(0, 0, 1500, 900);
+[[3, 1], [3, 2], [8, 3], [21, 5], [34, 8]].forEach(([seed, n], k) => { const land = new Land(seed), q = land.isle(n), y0 = 165 + k * 180, z = Math.min(0.45, 1480 / (q.next - q.x0)); c.fillStyle = '#62bd38'; c.beginPath(); c.moveTo(10, y0); for (let x = q.x0 + 1; x < q.end; x += 2) c.lineTo(10 + (x - q.x0) * z, y0 - Math.max(0, land.ground(x).y) * z); c.lineTo(10 + (q.end - q.x0) * z, y0); c.fill(); c.fillStyle = '#fff'; for (const w of q.clouds) c.fillRect(10 + (w.x - q.x0) * z - 12, y0 - w.y * z, 24, 6); });
