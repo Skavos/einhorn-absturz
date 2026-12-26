@@ -1,43 +1,64 @@
-// The ride itself, without any picture: weight, hills, sea, night, rainbow and points. Always the same steps for the same touches.
-import { Land, SEA } from './hills.js';
+// The ride itself, without any picture: weight, hills, landscapes, day and night, rainbow and points. Always the same steps for the same touches.
+import { Land } from './hills.js';
 
 export const STEP = 1 / 120;
 export const FEEL = {
   fall: 300,        // how the unicorn falls on its own: little, so it sails far
-  heavy: 900,       // and what holding the finger adds to it
+  heavy: 1000,       // and what holding the finger adds to it
+  sink: 4,          // past the highest point it falls this much harder on top, so it comes down steeply
+  give: 0.42,        // how much of the speed won by that it keeps after landing
+  dive: 1.3,          // how much heavier the finger makes it in the air than on the ground
   late: 0.35,       // how much of that is left uphill: letting go a little late costs hardly anything
   air: 0.05, wind: 0.00015, // what slows it: a little always, more the faster it is
-  trot: 200,        // it never gets slower than this along the ground
+  start: 460,       // how fast it sets off
+  trot: 320,        // it never gets slower than this along the ground
   soft: 0.9,        // how much of a bad landing is forgiven
   keep: 0.55,       // and what is left of the speed at the very least
-  fastest: 1300,
+  fastest: 1400,
 };
-export const RAINBOW = { on: 780, off: 590, full: 1100 }; // swing at which it appears, at which it is gone, at which it is widest
-export const NIGHT = { behind: 1900, slow: 290, more: 26, most: 620 }; // starts that far behind, gets a little quicker with every island
-export const POINTS = { metre: 1, slide: 20, cloud: 20, island: 100 };
-const METRE = 40;
+// What pulls it down. In the air it gets stronger bit by bit once the unicorn sinks
+export const pull = (vy, held, air, slope = 0) => FEEL.fall * (air ? 1 + FEEL.sink * Math.max(0, Math.min(1, (40 - vy) / 240)) : 1) + (held ? FEEL.heavy * (air ? FEEL.dive : slope > 0 ? FEEL.late : 1) : 0);
+export const RAINBOW = { on: 1020, off: 760, full: 1350 }; // swing at which it appears, at which it is gone, at which it is widest
+// A day of the ride in seconds. The night comes and goes, it never ends anything
+export const HOURS = { light: 84, dusk: 26, dark: 46, dawn: 18, start: 16 };
+export const ROUND = HOURS.light + HOURS.dusk + HOURS.dark + HOURS.dawn;
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+export function hour(t) { // sun: 1 = noon, 0 = gone. night: how much of the picture the night covers. way: 0 to 1 from sunrise to sunset
+  const H = HOURS, s = (t + H.start) % ROUND, up = H.light + H.dusk + H.dawn, way = s < H.light + H.dusk ? (s + H.dawn) / up : s < ROUND - H.dawn ? (s < H.light + H.dusk + H.dark / 2 ? 1 : 0) : (s - ROUND + H.dawn) / up;
+  if (s < H.light) return { sun: 0.62 + 0.38 * Math.min(ease(s / 14), ease((H.light - s) / 26)), night: 0, way }; let q = s - H.light;
+  if (q < H.dusk) return { sun: 0.62 * (1 - ease(q / H.dusk)), night: ease((q / H.dusk - 0.62) / 0.38), way }; q -= H.dusk;
+  if (q < H.dark) return { sun: 0, night: 1, way }; q -= H.dark; return { sun: 0.62 * ease(q / H.dawn), night: 1 - ease(q / H.dawn / 0.45), way };
+}
+export const POINTS = { metre: 1, slide: 20, cloud: 20, land: 200 };
+const METRE = 40, KEPT = ['points', 't', 'way', 'lands', 'slides', 'clouds', 'longest', 'best', 'high', 'sail', 'nights'];
 
 export class Ride {
-  constructor(seed) {
-    this.seed = seed; this.land = new Land(seed); this.land.isle(2);
-    const x = -8, g = this.land.ground(x);
-    Object.assign(this, { x, y: g.y, vx: 0, vy: 0, ground: true, slope: g.s, held: false, t: 0, isle: 1, night: x - NIGHT.behind, asleep: false, started: false,
-      rainbow: false, points: 0, far: x, slides: 0, row: 0, clouds: 0, bow: 0, longest: 0, best: 0, high: 0, events: [] });
+  constructor(seed, from, id = 'wiese', next) { // from = what keep() gave, to ride on where it was left; id = the landscape a new ride begins in, next = the one after it
+    this.seed = from?.seed ?? seed; this.isle = from?.isle ?? 1; this.land = new Land(this.seed, this.isle, from?.begin ?? { n: 1, id, i: 0, next }); this.land.isle(this.isle + 1);
+    const x = 4, g = this.land.ground(x);
+    Object.assign(this, { x, y: g.y, vx: 0, vy: 0, ground: true, slope: g.s, held: false, t: 0, asleep: false, started: false,
+      rainbow: false, points: 0, far: x, slides: 0, row: 0, clouds: 0, bow: 0, longest: 0, best: 0, high: 0, way: 0, lands: 1, sail: 0, nights: 0, aloft: 0, extra: 0, events: [] });
+    for (const k of KEPT) if (Number.isFinite(from?.[k]) && from[k] >= 0) this[k] = from[k];
     this.dip = null; this.touched = new Set();
   }
+  keep() { const q = { seed: this.seed, isle: this.isle, begin: this.land.begin }; for (const k of KEPT) q[k] = Math.round(this[k] * 100) / 100; return q; }
+  sleep() { if (!this.asleep) { this.asleep = true; this.held = false; this.say('sleep'); } } // only when the rider wants to stop
+  wake() { this.asleep = this.started = false; const g = this.land.ground(this.x); this.ground = true; this.y = g.y; this.near = this.dip = null; this.vy = 0; } // changed her mind, on it goes
+  nearer() { if (this.x < 90000) return 0; const dx = Math.floor((this.x - 9000) / 300) * 300; this.land.pull(dx, this.isle - 1); for (const id of this.touched) if (parseInt(id) < this.isle - 1) this.touched.delete(id); this.x -= dx; this.far -= dx; if (this.near) this.near.x -= dx; return dx; }
   get speed() { return Math.hypot(this.vx, this.vy); }
   get swing() { return Math.sqrt(this.vx * this.vx + this.vy * this.vy + 2 * FEEL.fall * Math.max(0, this.y - 40)); } // speed and height in one: high up it is slow, but nothing is lost
-  get lead() { return this.x - this.night; }
+  get hour() { return hour(this.t); }
   say(kind, more) { this.events.push({ kind, x: this.x, y: this.y, ...more }); }
   gain(n) { this.points += n * (this.rainbow ? 2 : 1); }
 
   step(dt = STEP) {
     if (this.asleep) return; const F = FEEL, was = this.ground; this.t += dt;
-    if (!this.started) { this.started = true; this.vx = 190; }
-    const pull = F.fall + (this.held ? F.heavy * (was && this.slope > 0 ? F.late : 1) : 0), v0 = this.speed, slow = Math.exp(-(F.air + F.wind * v0) * dt);
-    this.vy -= pull * dt; this.vx *= slow; this.vy *= slow; this.x += this.vx * dt; this.y += this.vy * dt;
+    if (!this.started) { this.started = true; this.vx = F.start; }
+    const v0 = this.speed, slow = Math.exp(-(F.air + F.wind * v0) * dt);
+    const down = pull(this.vy, this.held, !was, this.slope); if (!was) this.extra += Math.max(0, down - F.fall - (this.held ? F.heavy : 0)) * Math.max(0, -this.vy) * dt * 2;
+    this.vy -= down * dt; this.vx *= slow; this.vy *= slow; this.x += this.vx * dt; this.y += this.vy * dt;
     const g = this.land.ground(this.x);
-    if (g && this.y <= g.y + (was ? 0.02 : 0)) this.touch(g, was); else { if (was && this.ground) this.leave(); this.ground = false; this.slope = g ? g.s : 0; if (!g && this.y < SEA) this.splash(); }
+    if (this.y <= g.y + (was ? 0.02 : 0)) this.touch(g, was); else { if (was) this.leave(); this.ground = false; this.slope = g.s; }
     const v = this.speed; if (v > F.fastest) { this.vx *= F.fastest / v; this.vy *= F.fastest / v; }
     this.count(dt);
   }
@@ -45,8 +66,8 @@ export class Ride {
     const l = Math.hypot(1, g.s), tx = 1 / l, ty = g.s / l, v = this.speed, along = this.vx * tx + this.vy * ty; let now;
     if (was) now = along > 0 ? v * Math.min(1, along / (v || 1) + 0.02) : along; // sliding through a dip costs nothing
     else { // landing: what points into the hill is lost, some of it forgiven
-      const fit = v ? Math.max(0, along / v) : 1; now = v * Math.max(FEEL.keep, fit + (1 - fit) * FEEL.soft * fit);
-      this.say('land', { fit, hard: v * Math.sqrt(Math.max(0, 1 - fit * fit)) }); if (fit < 0.8) this.miss();
+      const fit = v ? Math.max(0, along / v) : 1, own = Math.sqrt(Math.max(v * v * 0.25, v * v - this.extra * (1 - FEEL.give))); this.extra = 0; now = own * Math.max(FEEL.keep, fit + (1 - fit) * FEEL.soft * fit);
+      this.say('land', { fit, hard: v * Math.sqrt(Math.max(0, 1 - fit * fit)) }); if (fit < 0.7) this.miss();
       this.fit = fit;
     }
     now = Math.max(now, FEEL.trot); this.y = g.y; this.vx = now * tx; this.vy = now * ty; this.ground = true; this.slope = g.s;
@@ -58,16 +79,16 @@ export class Ride {
   }
   leave() { if (this.near) { this.near = null; this.slides++; this.row++; this.best = Math.max(this.best, this.row); this.gain(POINTS.slide); this.say('slide', { row: this.row }); } this.say('leave'); this.dip = null; }
   miss() { if (this.row) this.say('miss'); this.row = 0; this.near = null; }
-  splash() { this.y = SEA; this.vy = Math.max(300, -this.vy * 0.42); this.vx = Math.max(300, this.vx * 0.72); this.miss(); this.say('splash'); }
 
   count(dt) {
-    if (this.x > this.far) { this.gain((this.x - this.far) / METRE * POINTS.metre); this.far = this.x; }
+    if (this.x > this.far) { this.gain((this.x - this.far) / METRE * POINTS.metre); this.way += (this.x - this.far) / METRE; this.far = this.x; }
     const v = this.swing; if (!this.rainbow && v > RAINBOW.on) { this.rainbow = true; this.bow = 0; this.say('rainbow'); } else if (this.rainbow && v < RAINBOW.off) { this.rainbow = false; this.say('fade'); }
     if (this.rainbow) { this.bow += dt; this.longest = Math.max(this.longest, this.bow); }
-    const n = this.land.at(this.x).n; if (n > this.isle && this.ground) { this.isle = n; this.gain(POINTS.island); this.say('island', { n }); }
+    const q = this.land.at(this.x); if (q.n > this.isle) { this.isle = q.n; if (q.first) { this.lands++; this.gain(POINTS.land); this.say('enter', { id: q.id, before: q.before.id }); } }
     this.high = Math.max(this.high, this.y);
-    if (this.y > 300) for (const q of this.land.at(this.x).clouds) if (!this.touched.has(q.id) && Math.abs(q.x - this.x) < 62 * q.r + 18 && Math.abs(q.y - this.y - 24) < 34 * q.r + 24) { this.touched.add(q.id); this.clouds++; this.gain(POINTS.cloud); this.say('cloud', { cloud: q }); }
-    this.night += Math.min(NIGHT.most, NIGHT.slow + NIGHT.more * (this.isle - 1)) * dt;
-    if (this.night >= this.x) { this.asleep = true; this.say('night'); }
+    if (this.y > 380) for (const q of this.land.at(this.x).clouds) if (!this.touched.has(q.id) && Math.abs(q.x - this.x) < 62 * q.r + 18 && Math.abs(q.y - this.y - 24) < 34 * q.r + 30) { this.touched.add(q.id); this.clouds++; this.gain(POINTS.cloud); this.say('cloud', { cloud: q }); }
+    if (this.ground) this.aloft = 0; else this.sail = Math.max(this.sail, this.aloft += dt); // the longest flight
+    const n0 = Math.floor((this.t - dt + HOURS.start + HOURS.dawn * 0.6) / ROUND), n1 = Math.floor((this.t + HOURS.start + HOURS.dawn * 0.6) / ROUND); if (n1 > n0) { this.nights++; this.say('morning'); }
+    const h = this.hour.night > 0.5; if (h !== !!this.dark) { this.dark = h; if (h) this.say('night'); }
   }
 }

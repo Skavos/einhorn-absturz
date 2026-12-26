@@ -1,6 +1,6 @@
 # AGENTS.md – Einhorn Absturz
 
-Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag des Nutzers. Oberfläche deutsch, Code und Kommentare englisch.
+Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag des Nutzers. Er selbst spielt mit Firefox auf Android, beides muss gleich gut gehen. Oberfläche deutsch, Code und Kommentare englisch.
 
 ## Leitidee
 **Drücken, loslassen, fliegen.** Süß, flüssig, sofort verstanden. Die Mechanik ist die von Tiny Wings und geht vor allem anderen.
@@ -20,24 +20,28 @@ Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag
 3. Keine fremden Server, kein Tracking, CSP in `tools/build.mjs` nicht lockern.
 
 ## Aussehen
-- **Einhörner nicht ändern** (auf Wunsch „genau die alten“, nur mit vollerer Mähne): eckige Klötze, kleine Augen, nur Mähne und Schwanz weich, klein im Bild. Die Mähne wächst bis unten am Hals, auch im Flug.
+- **Einhörner nicht ändern** (auf Wunsch „genau die alten“, nur mit vollerer Mähne): eckige Klötze, kleine Augen, nur Mähne und Schwanz weich, klein im Bild. Die Mähne wächst bis unten am Hals, auch im Flug, und bleibt genau so voll.
+- **Schweine** (auf Wunsch, wichtig): `pig` in `unicorns.js`, mit Rüssel, Schlappohr und Ringelschwanz. Das erste ist von Anfang an da.
 - **Jedes Einhorn** hat eigene Farben für Mähne und Schweif (Test).
-- **Sechs Landschaften** (`lands.js`), am Start mit einem Tipp gewählt, fahren sich alle gleich. Boden in Streifen, oben Gras, Sand, Schnee oder Zuckerguss, weich gezeichnete Pflanzen (`plants.js`), keine Klötze. Die Wiese ist saftig grün mit dicken Halmen.
-- **Hügel** sind Kreisbögen: tiefe runde Schalen, Kuppeln, verschieden groß (`FIGURES` in `hills.js`), nie gleichmäßige Wellen.
-- **Leicht und viel in der Luft** (auf Wunsch): Anfänger fliegen über die Hälfte der Zeit (Test).
+- **19 Landschaften** (`lands.js`) gehen ohne Unterbrechung ineinander über, **keine Inseln, kein Wasser** (auf Wunsch). Jede dauert etwa zwei Minuten, vier sind selten (`course.js`). Der Anfang wird nicht ausgesucht: zuerst die Wiese, danach zufällig und nie zweimal dieselbe hintereinander (`begin`). Jede mag eine Hügelform etwas mehr (`likes`) und schaltet ihr eigenes Einhorn frei (Test). Boden in Streifen, oben Gras, Sand, Schnee oder Zuckerguss, weich gezeichnete Pflanzen (`plants.js`), keine Klötze. Die Wiese ist saftig grün mit dicken Halmen.
+- **Hügel** sind Kreisbögen: tiefe runde Schalen, Kuppeln, groß und verschieden hoch (`FIGURES` in `hills.js`), nie gleichmäßige Wellen.
+- **Leicht und viel in der Luft** (auf Wunsch): Anfänger fliegen über die Hälfte der Zeit, der erste Sprung kommt nach zwei Sekunden. Von oben geht es schnell und steil wieder hinunter (Test).
+- **Die Runde endet nie von selbst**, nur mit dem X. Die Nacht kommt und geht und ändert nur das Bild.
+- **Fortschritt:** 47 Einhörner, elf offen. Ein neues galoppiert sofort durchs Bild, am Ende steht, welches als Nächstes kommt.
 - Wolken mit Gesicht kann man berühren, blasse Wolken sind Hintergrund.
-- Die Tageszeit zeigt den Vorsprung vor der Nacht. Nur flache Farben, keine Verläufe und Schatten.
+- Nur flache Farben, keine Verläufe und Schatten.
 - Eine Schrift: Grandstander. Eine gefüllte Hauptaktion je Seite. Tippziele ≥ 48 px. Texte kurz, keine Zeichen statt Wörtern.
-- Wörter: Landschaft, Schweif, guter Rutscher, Insel, Wolke, Runde, Einhörner, Bestleistung.
+- Wörter: Landschaft, Schweif, guter Rutscher, Wolke, Runde, Einhörner, Bestleistung.
 
 ## Technik
 - Reines JavaScript, Canvas, esbuild, keine weiteren Abhängigkeiten ohne Grund.
-- `hills.js`, `ride.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
-- Hügel werden in Stücken einmal gemalt und dann nur kopiert (`meadow.js`), eines je Bild im Voraus.
+- `hills.js`, `course.js`, `ride.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js`, `tones.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
+- Hügel werden in Stücken einmal gemalt und dann nur kopiert (`meadow.js`), in kleinen Schritten im Voraus. Weit draußen rückt das ganze Land unbemerkt zurück (`nearer`), sonst verlieren die Zahlen ihre Feinheit.
+- **Musik** wird einmal fertig gerechnet (`tones.js`) und dann abgespielt, einzelne Töne im laufenden Spiel haben geknackt.
 - **iPhone:** Ton erst nach dem Loslassen des ersten Fingers, `touchstart` wird verhindert (Lupe, Zoom), Ränder über `env(safe-area-inset-*)`. Nichts darf nur in Chrome gehen.
 - **Nie ändern:** `KEY` in `store.js`, die `id` der Einhörner und Landschaften. Felder nur ergänzen.
 - Alle Spiele unter `skavos.github.io` teilen sich Speicher und Cache: nur Eigenes anfassen.
 
 ## Prüfen
-- Vor jedem Commit `npm test` und `npm run build`, nach Änderungen am Aussehen `npm run look` und `npm run lands`.
-- Nach Änderungen an `FEEL`, `RAINBOW` oder `NIGHT`: `npm run bots`, Werte in `docs/ENTSCHEIDUNGEN.md` nachtragen.
+- Vor jedem Commit `npm test` und `npm run build`, nach Änderungen am Aussehen `npm run look`, `npm run lands` und `npm run fast`, wenn möglich auch `node tools/firefox.mjs`.
+- Nach Änderungen an `FEEL`, `RAINBOW` oder den Hügeln: `npm run bots`, Werte in `docs/ENTSCHEIDUNGEN.md` nachtragen.

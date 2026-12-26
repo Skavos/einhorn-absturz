@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Einhorn Absturz</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Ein Einhorn rutscht über grüne Hügel, bis der Regenbogen kommt.">
+<meta name="description" content="Ein Einhorn rutscht über grüne Hügel, bis der Regenbogen kommt, und immer weiter.">
 <meta name="theme-color" content="#8fd3f2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,8 +22,6 @@
   <p id="start">Drücken und losrutschen</p>
   <p id="best"></p>
   <div id="bottom">
-  <p id="land-name" aria-live="polite"></p>
-  <div id="lands" role="radiogroup" aria-label="Landschaft"></div>
   <nav><button id="open-stable">Einhörner</button><button id="music" role="switch"></button><button id="sounds" role="switch"></button></nav>
   </div>
   <p id="keep" hidden>Aufs iPhone: unten auf Teilen, dann „Zum Home-Bildschirm“</p>
@@ -31,19 +29,20 @@
 
 <section id="play">
   <div id="score" aria-live="off"><b id="points">0</b><span id="double">doppelt</span></div>
-  <button id="stop" aria-label="Pause"><i></i><i></i></button>
+  <div id="corner"><button id="stop" aria-label="Pause"><i></i><i></i></button><button id="quit" aria-label="Aufhören"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17" fill="none" stroke="currentColor" stroke-width="4"/></svg></button></div>
+  <div id="found" aria-live="polite"></div>
 </section>
 
 <section id="pause" role="dialog" aria-label="Pause">
-  <div class="sheet"><h2>Pause</h2><button class="main" id="go-on">Weiter</button><button id="over">Neu anfangen</button><button id="to-home">Zum Anfang</button></div>
+  <div class="sheet"><h2>Pause</h2><button class="main" id="go-on">Weiter</button><button id="pause-stable">Einhörner</button><button id="over">Neu anfangen</button><button id="to-home">Zum Anfang</button></div>
 </section>
 
 <section id="end" role="dialog" aria-label="Gute Nacht">
-  <div class="sheet"><h2>Gute Nacht</h2><p id="sum"></p><p id="top"></p><dl id="facts"></dl><div id="new"></div><button class="main" id="again">Nochmal</button><button id="end-stable">Einhörner</button></div>
+  <div class="sheet"><div class="read"><h2>Gute Nacht</h2><p id="sum"></p><p id="top"></p><dl id="facts"></dl><div id="new"></div><div id="next"></div></div><button class="main" id="again">Nochmal</button><button id="ride-on">Weiterreiten</button><button id="end-home">Zum Anfang</button></div>
 </section>
 
 <section id="stable">
-  <header><h2>Einhörner</h2><button id="close">Fertig</button></header>
+  <header><h2>Einhörner</h2><p id="count"></p><button id="close">Fertig</button></header>
   <div id="boxes"></div>
 </section>
 <script>/*JS*/</script>

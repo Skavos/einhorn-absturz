@@ -1,12 +1,13 @@
-// The land: islands of green hills with sea between them. Pure arithmetic, the same number always gives the same land.
-// Heights are in units, 40 units are one metre. The sea lies at 0.
-export const SEA = 0, DEEP = -400;
+// The land: hills without an end and without a gap. Pure arithmetic, the same number always gives the same land.
+// Heights are in units, 40 units are one metre. 0 is the foot of the hills.
+import { course } from './course.js';
 
 export function dice(seed) { // mulberry32
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const SIZE = { big: 1.35 }; // how much bigger the figures are built than they are written down below
 const STEEP = 0.52; // drop by width of a hillside at most: about 55 degrees in its middle
 
 // A hillside is two arcs of a circle that touch: a round bowl below and a tighter dome on top.
@@ -17,7 +18,7 @@ export function side(a, b, share) {
 }
 
 // The land is made of figures, never the same one twice in a row. Each gives pairs [width down, depth, width up, height, share of the bowl].
-// "to" are heights above the sea, so an island neither sinks nor climbs away.
+// "to" are heights above the sea, so the land neither sinks nor climbs away.
 const FIGURES = {
   bowl:    r => [{ down: 350 + 120 * r(), low: 34 + 10 * r(), up: 370 + 100 * r(), high: 282 + 66 * r(), share: 0.7 }],                       // one big round bowl
   wave:    r => [{ down: 260 + 60 * r(), low: 44 + 34 * r(), up: 250 + 60 * r(), high: 206 + 50 * r(), share: 0.66 }],                          // an ordinary one
@@ -27,37 +28,39 @@ const FIGURES = {
   peak:    r => [{ down: 220 + 60 * r(), low: 60 + 20 * r(), up: 470 + 60 * r(), high: 336 + 30 * r(), share: 0.6 }],                         // up to a high top, the next figure begins with the way down
   twins:   r => [{ down: 250 + 50 * r(), low: 52 + 12 * r(), up: 236 + 40 * r(), high: 158 + 20 * r(), share: 0.68 }, { down: 236 + 40 * r(), low: 48 + 12 * r(), up: 330 + 60 * r(), high: 246 + 40 * r(), share: 0.68 }], // a low one and a high one
 };
-const COAST = 500; // from the water up to the first top: gentle, because this is where one lands after the sea
-const FIRST = ['bowl', 'wave', 'hops', 'bowl', 'kicker', 'peak', 'stairs', 'twins']; // the first island shows them gently, one after the other
+const FIRST = ['wave', 'bowl', 'hops', 'bowl', 'kicker', 'peak', 'stairs', 'twins']; // the first stretch shows them gently, one after the other
 const NAMES = Object.keys(FIGURES);
+export const TOP = 236; // where every stretch begins and ends
 
-// One island: tops and bottoms, joined by round hillsides, and a ramp at the end.
-export function island(seed, n, x0) {
-  const r = dice(seed * 7919 + n * 104729 + 17), keys = [{ x: x0, y: -30 }], sides = []; let x = x0 + COAST, y = 236, before = '';
+// One stretch: tops and bottoms, joined by round hillsides. likes = the figure this landscape has more of than others
+export function stretch(seed, n, x0, likes) {
+  const r = dice(seed * 7919 + n * 104729 + 17), B = SIZE.big, keys = [{ x: x0, y: TOP * B }], sides = []; let x = x0, y = TOP * B, before = '';
   const add = (w, to, share) => { const a = keys[keys.length - 1], h = clamp(Math.abs(to - y), 0, w * STEEP); y += Math.sign(to - y) * h; x += w; const b = { x, y }; keys.push(b); sides.push(side(a, b, share)); };
-  keys.push({ x, y }); sides.push(side(keys[0], keys[1], 0.42));
-  const liked = NAMES[Math.floor(r() * NAMES.length)], list = n === 1 ? FIRST : Array.from({ length: 7 + Math.min(3, n >> 1) }, () => null); // every island likes one figure more than the others
+  const list = n === 1 ? FIRST : Array.from({ length: 8 + Math.floor(r() * 3) }, () => null);
   list.forEach((name, i) => {
-    while (!name || name === before) { name = r() < 0.2 ? liked : NAMES[Math.floor(r() * NAMES.length)]; if (name === 'peak' && i === list.length - 1) name = null; if (name === 'stairs' && y < 285) name = before === 'peak' ? null : 'peak'; }
-    before = name; for (const f of FIGURES[name](r)) { const need = Math.max(24, y - f.low); add(Math.max(f.down * (need > 190 ? 1.12 : 1), need / STEEP), y - need, f.share); add(f.up, Math.max(y + 24, f.high), f.share); }
+    while (!name || name === before) { name = r() < 0.24 ? likes : NAMES[Math.floor(r() * NAMES.length)]; if (name === 'peak' && i === list.length - 1) name = null; if (name === 'stairs' && y < 285 * B) name = before === 'peak' ? null : 'peak'; }
+    before = name; for (const f of FIGURES[name](r)) { const need = Math.max(24 * B, y - f.low * B); add(Math.max(f.down * B * (need > 190 * B ? 1.12 : 1), need / STEEP), y - need, f.share); add(f.up * B, Math.max(y + 24 * B, f.high * B), f.share); }
   });
-  const rest = Math.max(80, y - 46); add(Math.max(330, rest / STEEP), y - rest, 0.68); // down to the foot of the ramp
+  const low = (40 + 16 * r()) * B, down = y - low; add(Math.max(330 * B, down / STEEP), low, 0.68); add(Math.max(400 * B, (TOP * B - low) / STEEP + 1), TOP * B, 0.66);
   // clouds hang where a good jump gets to
-  const clouds = []; for (let cx = x0 + 1050 + 300 * r(); cx < x - 200; cx += 560 + 520 * r()) clouds.push({ x: cx, y: 412 + 140 * r(), r: 0.85 + 0.35 * r(), id: `${n}/${clouds.length}` });
-  const end = x + 270, top = y + 128; // the ramp grows steeper up to its edge
-  return { n, x0, end, clouds, foot: { x, y }, top, keys, sides, next: end + 370 + 40 * Math.min(6, n) + 80 * r() };
+  const clouds = []; for (let cx = x0 + (n === 1 ? 1500 : 300) + 400 * r(); cx < x - 200; cx += 760 + 640 * r()) clouds.push({ x: cx, y: 400 * B + 150 * r(), r: 0.9 + 0.4 * r(), id: `${n}/${clouds.length}` });
+  return { n, x0, end: x, clouds, keys, sides };
 }
 
 export class Land {
-  constructor(seed) { this.seed = seed; this.isles = []; }
-  isle(n) { while (this.isles.length < n) { const last = this.isles[this.isles.length - 1]; this.isles.push(island(this.seed, this.isles.length + 1, last ? last.next : -COAST)); } return this.isles[n - 1]; } // counted from 1
-  at(x) { // the island whose stretch, sea behind it included, holds x
-    let k = this.near ?? 1; while (x >= this.isle(k).next) k++; while (k > 1 && x < this.isle(k).x0) k--; this.near = k; return this.isle(k);
+  // first = the stretch it begins with, begin = since when it is which landscape (see course.js), moved = how far it was pulled back since
+  constructor(seed, first = 1, begin) { this.seed = seed; this.first = first; this.begin = begin ?? { n: 1, id: 'wiese', i: 0 }; this.course = course(seed, this.begin); this.isles = []; this.moved = 0; }
+  isle(n) { n = Math.max(n, this.first); while (this.isles.length <= n - this.first) { const k = this.first + this.isles.length, last = this.isles[this.isles.length - 1], part = this.course(k); this.isles.push(Object.assign(stretch(this.seed, k, last ? last.end : 0, part.look.likes), part)); } return this.isles[n - this.first]; } // counted from 1
+  pull(dx, first) { // a ride has no end, but numbers lose their fine steps far out: so all of it moves back a good way, and what lies behind is let go
+    while (this.first < first) { this.isles.shift(); this.first++; } this.near = Math.max(this.near ?? 1, this.first); this.moved += dx;
+    for (const q of this.isles) { q.x0 -= dx; q.end -= dx; for (const k of q.keys) k.x -= dx; for (const k of q.clouds) k.x -= dx; }
   }
-  // Height and slope of the ground, or null over open sea
+  at(x) { // the stretch that holds x
+    let k = this.near ?? this.first; while (x >= this.isle(k).end) k++; while (k > this.first && x < this.isle(k).x0) k--; this.near = k; return this.isle(k);
+  }
+  // Height and slope of the ground. Behind the very beginning the first hill is mirrored
   ground(x, out = {}) {
-    const q = this.at(x); if (x > q.end || x < q.x0) return null;
-    if (x >= q.foot.x) { const w = q.end - q.foot.x, u = (x - q.foot.x) / w, h = q.top - q.foot.y; out.y = q.foot.y + h * u * u; out.s = 2 * h * u / w; return out; }
+    const q = this.at(x); if (x < q.x0) { this.ground(2 * q.x0 - x + 1e-6, out); out.s = -out.s; return out; }
     const k = q.sides; let lo = 0, hi = k.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (k[mid].b.x < x) lo = mid + 1; else hi = mid; }
     const { a, b, down, low, top, reach, flat } = k[lo]; if (flat) { out.y = a.y; out.s = 0; return out; }
     const u = down ? b.x - x : x - a.x, foot = down ? b.y : a.y, head = down ? a.y : b.y, sign = down ? -1 : 1; // u counts from the bottom of the bowl

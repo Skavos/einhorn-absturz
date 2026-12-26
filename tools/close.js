@@ -1,7 +1,5 @@
-// Poses close up, and the size they have in the game
+// All unicorns close up, standing and flying: node tools/shot.mjs tools/close.js shots/close.png 1500 2000
 import { Unicorn } from '../src/unicorn.js'; import { UNICORNS } from '../src/unicorns.js';
-const cv = document.body.appendChild(document.createElement('canvas')); cv.width = 1500; cv.height = 860; const c = cv.getContext('2d'); c.fillStyle = '#a8def0'; c.fillRect(0, 0, 1500, 860); c.fillStyle = '#5fb83a'; c.fillRect(0, 330, 1500, 60); c.fillRect(0, 700, 1500, 160);
-const put = (d, x, y, s, o, n = 60, more = 0) => { const u = new Unicorn(UNICORNS[d]); u.blink = 99; for (let i = 0; i < n + more; i++) u.move(1 / 60, o); c.save(); c.translate(x, y); u.draw(c, s); c.restore(); };
-[[0, { what: 'stand' }], [1, { what: 'walk', speed: .15 }], [0, { what: 'walk', speed: .15 }, 7], [3, { what: 'slide', speed: .8 }]].forEach(([d, o, m], i) => put(d, 200 + i * 370, 330, 4.4, o, 60, m ?? 0));
-[[0, { what: 'fly', speed: .6 }], [7, { what: 'fly', speed: .6, joy: 1 }], [6, { what: 'dive', speed: .9, turn: .5 }], [0, { what: 'sleep' }]].forEach(([d, o], i) => put(d, 200 + i * 370, i === 3 ? 700 : 690, 4.4, o));
-UNICORNS.forEach((_, i) => put(i, 90 + i * 185, 830, 1, i % 2 ? { what: 'stand' } : { what: 'walk', speed: .2 }));
+const R = devicePixelRatio, W = 1500, H = 2000, cv = document.body.appendChild(document.createElement('canvas')); cv.width = W * R; cv.height = H * R; cv.style.width = W + 'px'; const c = cv.getContext('2d'); c.scale(R, R); c.fillStyle = '#a8def0'; c.fillRect(0, 0, W, H);
+const put = (d, x, y, s, o, n = 60, plain) => { const u = new Unicorn(d); u.blink = 99; for (let i = 0; i < n; i++) u.move(1 / 60, o); c.save(); c.translate(x, y); u.draw(c, s, plain); c.restore(); };
+UNICORNS.forEach((d, i) => { const X = (i % 6) * 250, Y = Math.floor(i / 6) * 246 + 118; c.fillStyle = '#62bd38'; c.fillRect(X, Y, 250, 14); put(d, X + 78, Y, 1.7, { what: 'stand' }, 60 + i * 7); put(d, X + 170, Y + 92, 1.5, { what: 'fly', speed: 0.7, turn: -0.12 }, 60 + i * 7); c.fillStyle = '#1d3b24'; c.font = '700 15px sans-serif'; c.fillText(d.name, X + 6, Y + 32); });
