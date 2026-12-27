@@ -40,12 +40,13 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; text-align: 
 #next { display: flex; align-items: center; gap: 10px; text-align: left; line-height: 1.25; } #next:empty { display: none; } #next canvas { width: 84px; height: 56px; display: block; background: #bfe6f2; border-radius: 4px; flex: none; } #next b { font-weight: 800; }
 
 #stable { background: #a8def0; pointer-events: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--t) + 12px) calc(var(--r) + 14px) calc(var(--b) + 16px) calc(var(--l) + 14px); }
-#count { margin-right: auto; padding: 5px 0 0 14px; } #stable header { display: flex; align-items: center; justify-content: space-between; max-width: 900px; margin: 0 auto 10px; }
-#boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-width: 900px; margin: 0 auto; }
+#count { margin-right: auto; padding: 5px 0 0 14px; } #stable header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; max-width: 900px; margin: 0 auto 10px; }
+#boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-width: 900px; margin: 0 auto; }
 #boxes button { padding: 0 8px 9px; min-height: 0; line-height: 1.15; display: flex; flex-direction: column; align-items: center; border-color: transparent; background: #d5f0f7; }
 #boxes button[aria-pressed="true"] { border-color: var(--ink); background: var(--paper); } #boxes button[disabled] { opacity: 1; color: var(--ink); background: #bfe6f2; }
 #boxes canvas { width: 100%; aspect-ratio: 3 / 2; display: block; pointer-events: none; } #boxes small { font-size: 14px; font-weight: 600; margin-top: 3px; }
 @media (orientation: portrait) {
+  #surprise { order: 1; flex: 1 0 100%; }
   #home { padding-top: calc(var(--t) + 3vh); }
   h1 { flex-direction: column; align-items: center; gap: .06em; font-size: min(21vw, 13vh); } h1 .fall { margin-left: .1em; }
   #start { margin-top: 5vh; }
@@ -61,4 +62,4 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; text-align: 
 @media (max-height: 640px) { #new:not(:empty) + #next { display: none; } #new:has(figure:nth-child(3)) { gap: 3px 10px; } }
 @media (orientation: portrait) and (max-height: 640px) { .read:has(figure:nth-child(3)) { gap: 6px; } #new:has(figure:nth-child(3)) { font-size: 15px; line-height: 1.15; } #new:has(figure:nth-child(3)) canvas { width: 57px; height: 38px; } } /* little room: what is new goes first */
 @media (prefers-reduced-motion: reduce) { #double { transition: none; } }
-@media (max-width: 370px) { nav { gap: 5px; } nav button { padding: 4px 8px 0; font-size: 15px; } }
+@media (max-width: 370px) { #stable header { gap: 8px 6px; } #stable h2 { font-size: 26px; } #count { padding-left: 4px; font-size: 15px; } #close { padding: 4px 12px 0; } nav { gap: 5px; } nav button { padding: 4px 8px 0; font-size: 15px; } }

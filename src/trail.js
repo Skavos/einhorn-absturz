@@ -1,6 +1,6 @@
 // What the unicorn pulls behind it at full speed: a ribbon in its own six colours. Faster means wider and longer.
 import { mix, clamp, TAU } from './art.js';
-import { star } from './star.js';
+import { star, heart } from './star.js';
 export const LIFE = 1.15, GAP = 13; // seconds a place stays, units between two places
 export class Trail {
   // style: nothing for the plain ribbon, 'stars' for one that glitters, 'curl' for one that curls like the tail of a pig, with little hearts
@@ -22,6 +22,6 @@ export class Trail {
   curl(c, p) { // loops laid one over the other, each half loop with its own edge
     const L = 78, H = L / 2, pts = [], out = this.colours; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], many = Math.max(1, Math.min(40, Math.ceil((b.s - a.s) / 3))); for (let k = 0; k < many; k++) { const f = k / many, s = mix(a.s, b.s, f), age = mix(a.age, b.age, f) / LIFE, w = mix(a.w, b.w, f), h = -s / L * TAU, R = 9 + w * 0.42; pts.push({ x: mix(a.x, b.x, f) + Math.cos(h) * R, y: mix(a.y, b.y, f) + Math.sin(h) * R, w: w * 0.36 * Math.pow(1 - age, 0.55), part: Math.floor(s / H) }); } }
     c.lineCap = c.lineJoin = 'round'; for (let i = 0; i < pts.length;) { let j = i; while (j < pts.length && pts[j].part === pts[i].part) j++; const from = Math.max(0, i - 2), to = Math.min(pts.length - 1, j), w = pts[(i + j - 1) >> 1].w; if (w > 0.5) for (const [q, k, y] of [[out[5], 1, 0], [out[3], 0.72, 0], [out[1], 0.24, -0.14]]) { c.strokeStyle = q; c.lineWidth = w * k; c.beginPath(); for (let m = k === 1 ? i : from; m <= to; m++) c.lineTo(pts[m].x, pts[m].y + y * w); c.stroke(); } i = j; }
-    for (const q of p) { if (q.n % 7) continue; const f = q.age / LIFE, s = 9.5 * Math.min(1, f * 6) * Math.min(1, (1 - f) * 2.5), side = q.n % 2 ? 1 : -1; if (s < 0.5) continue; c.save(); c.translate(q.x + Math.sin(q.age * 4 + q.n) * 5, q.y - 34 - 40 * f - (side > 0 ? 8 : 0)); c.rotate(side * 0.22 + Math.sin(q.age * 5 + q.n) * 0.12); c.scale(s / 5, s / 5); c.fillStyle = out[q.n % 2 ? 2 : 4]; c.beginPath(); c.moveTo(0, 5); c.bezierCurveTo(-7.4, 0, -4.4, -5.2, 0, -1.8); c.bezierCurveTo(4.4, -5.2, 7.4, 0, 0, 5); c.fill(); c.restore(); }
+    for (const q of p) { if (q.n % 7) continue; const f = q.age / LIFE, s = 9.5 * Math.min(1, f * 6) * Math.min(1, (1 - f) * 2.5), side = q.n % 2 ? 1 : -1; if (s < 0.5) continue; c.fillStyle = out[q.n % 2 ? 2 : 4]; heart(c, q.x + Math.sin(q.age * 4 + q.n) * 5, q.y - 34 - 40 * f - (side > 0 ? 8 : 0), s, side * 0.22 + Math.sin(q.age * 5 + q.n) * 0.12); }
   }
 }

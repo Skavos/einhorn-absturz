@@ -1,14 +1,14 @@
 // Plays the music and the sounds. All of it is worked out on the phone beforehand (tones.js), in small bites while pictures are drawn.
 import { DAY, STEPS } from './tune.js';
-import { RATE, music, pluck } from './tones.js';
+import { RATE, music, pluck, grunt } from './tones.js';
 export const ROUNDS = [ // what plays from one time round to the next: the tune only every other time, in between just the harp
   { ground: 1, box: 1, air: 0 }, { ground: 1, box: 0, air: 0 }, { ground: 1, box: 0, air: 1 }, { ground: 1, box: 0, air: 0 },
 ];
 const TUNES = { // [pitch, seconds after the start, loudness]
   rainbow: [[72, 0, 0.2], [76, 0.09, 0.2], [79, 0.18, 0.2]], cloud: [[84, 0, 0.15]], enter: [[67, 0, 0.24], [72, 0.14, 0.24], [76, 0.28, 0.24]],
-  legend: [[84, 0, 0.2], [88, 0.18, 0.2], [91, 0.36, 0.2], [88, 0.62, 0.16]], free: [[72, 0, 0.24], [76, 0.12, 0.24], [79, 0.24, 0.24], [84, 0.4, 0.26]], tap: [[79, 0, 0.1]],
+  legend: [[84, 0, 0.2], [88, 0.18, 0.2], [91, 0.36, 0.2], [88, 0.62, 0.16]], free: [[72, 0, 0.24], [76, 0.12, 0.24], [79, 0.24, 0.24], [84, 0.4, 0.26]], tap: [[79, 0, 0.1]], stroke: [[79, 0, 0.12], [84, 0.11, 0.12]],
 };
-const SMALL = { slide: 0.3, cloud: 0.3, rainbow: 0.5 }, AGAIN = 14; // these keep silent while something else still sounds; seconds until the trail is heard again
+const SMALL = { slide: 0.3, cloud: 0.3, rainbow: 0.5, mud: 0.2 }, AGAIN = 14; // these keep silent while something else still sounds; seconds until the trail is heard again
 const RINGS = [...new Set([...STEPS, ...Object.values(TUNES).flat().map(q => q[0])])], ALL = 0.42; // ALL = how loud the sounds are
 export class Sound {
   constructor(store) { this.store = store; this.parts = {}; this.rings = new Map(); this.level = {}; this.job = this.making(); }
@@ -46,7 +46,8 @@ export class Sound {
   play(kind, n = 1) {
     if (!this.a || this.a.state !== 'running' || !this.store.sounds) return; const t = this.a.currentTime + 0.01;
     if (kind === 'land') { if (n >= 0.85) this.puff(t, 260, 90, 0.18, 0.1 * n); return; } // only a real bump is heard
-    if (SMALL[kind] && t < (this.still ?? 0)) return; if (kind === 'rainbow') { if (t < (this.bow ?? 0)) return; this.bow = t + AGAIN; }
+    if (SMALL[kind] && t < (this.still ?? 0)) return; if (kind === 'mud') { this.puff(t, 620, 150, 0.17, 0.09 + 0.05 * n); this.still = t + SMALL.mud; return; } if (kind === 'rainbow') { if (t < (this.bow ?? 0)) return; this.bow = t + AGAIN; }
+    if (kind === 'grunt') { this.rings.set(kind, this.rings.get(kind) ?? grunt()); this.ring(kind, t, 0.24); return; }
     const list = kind === 'slide' ? [[STEPS[n <= STEPS.length ? n - 1 : STEPS.length - 3 + n % 3], 0, 0.22]] : TUNES[kind]; if (!list) return;
     for (const [p, d, v] of list) this.ring(p, t + d, v); this.still = Math.max(this.still ?? 0, t + (SMALL[kind] ?? list.at(-1)[1] + 0.5));
   }

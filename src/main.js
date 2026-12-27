@@ -2,16 +2,17 @@
 import { Ride, STEP, RAINBOW } from './ride.js';
 import { View, FONT } from './view.js';
 import { Unicorn } from './unicorn.js';
-import { UNICORNS, GROWS, open, freed, sums, nearest } from './unicorns.js';
+import { UNICORNS, GROWS, open, freed, sums, nearest, surprise } from './unicorns.js';
 import { Trail } from './trail.js';
 import { Sound } from './sound.js';
 import { load, save } from './store.js';
 import { landOf, palette, begin as beginning } from './lands.js';
 import { unseen } from './course.js';
+import { wades, MUD } from './mud.js';
 import { clamp, mix } from './art.js';
 
 const $ = id => document.getElementById(id), store = load(), view = new View($('view')), sound = new Sound(store), number = n => Math.floor(n).toLocaleString('de-DE');
-const design = () => UNICORNS.find(u => u.id === store.pick); let ride, unicorn, trail, screen = 'home', signs = [], fingers = new Set(), rest = 0, before = 0, was, gone = 0, shown = -1, news = [], top = 0, look = 0;
+const design = () => UNICORNS.find(u => u.id === store.pick); let ride, unicorn, trail, screen = 'home', signs = [], fingers = new Set(), rest = 0, before = 0, was, gone = 0, shown = -1, news = [], top = 0, look = 0, mud = false;
 const show = s => { screen = document.body.dataset.screen = s; };
 
 const here = () => ride.land.at(ride.x);
@@ -53,14 +54,20 @@ function stable() { // all unicorns, those still to come as shadows with their t
   const more = () => { for (let i = 0; i < 2; i++) late.shift()?.(); if (late.length && screen === 'stable') requestAnimationFrame(more); }; requestAnimationFrame(more);
 }
 const task = (u, has) => u.task.text + (GROWS.includes(u.task.key) && has[u.task.key] ? `, bisher ${has[u.task.key]}` : ''), back = () => { if (from === 'pause') { dress(); show('pause'); } else home(); };
+function any() { // the game picks one, and there it stands and is glad
+  store.pick = surprise(store.free, store.pick); save(store); back(); if (screen === 'home') { view.called(design().name); stroke(); } else view.word(design().name, ride.x + 16, ride.y + 62, true);
+}
+function stroke() { unicorn.cheer(); view.burst(ride.x + 6, ride.y + 44, 9, [...design().trail.slice(1, 5), '#ffffff'], { vy: 70, up: 120, wide: 190, shape: 'heart', life: 1.1, size: 4.6 }); const kind = design().pig || design().farm ? 'grunt' : 'stroke'; setTimeout(() => sound.play(kind), sound.a?.state === 'running' ? 0 : 260); } // the very first sound has to wait until the finger is up again
 function switches() { for (const [id, word] of [['music', 'Musik'], ['sounds', 'Töne']]) { $(id).textContent = `${word} ${store[id] ? 'an' : 'aus'}`; $(id).setAttribute('aria-checked', store[id]); } }
 const pause = () => { if (screen !== 'play' || ride.asleep) return; show('pause'); ride.held = false; fingers.clear(); keep(); };
 
-$('open-stable').onclick = $('pause-stable').onclick = stable; $('close').onclick = back; $('again').onclick = $('over').onclick = () => { store.ride = null; begin(); }; $('to-home').onclick = $('end-home').onclick = home; $('stop').onclick = pause; $('quit').onclick = quit; $('go-on').onclick = () => { show('play'); before = 0; };
+$('open-stable').onclick = $('pause-stable').onclick = stable; $('close').onclick = back; $('surprise').onclick = any; $('again').onclick = $('over').onclick = () => { store.ride = null; begin(); }; $('to-home').onclick = $('end-home').onclick = home; $('stop').onclick = pause; $('quit').onclick = quit; $('go-on').onclick = () => { show('play'); before = 0; };
 $('ride-on').onclick = () => { ride.wake(); news = []; before = 0; store.ride = { ...ride.keep(), top }; save(store); go(); };
 for (const id of ['music', 'sounds']) $(id).onclick = () => { store[id] = !store[id]; save(store); switches(); sound.wake(); sound.set(); };
 const cv = $('view'), down = id => { fingers.add(id); if (screen === 'home') go(); if (screen === 'play' && !ride.asleep) ride.held = true; }, up = id => { fingers.delete(id); if (!fingers.size) ride.held = false; };
-cv.addEventListener('pointerdown', e => { e.preventDefault(); down(e.pointerId); }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => up(e.pointerId));
+const touches = e => { const q = view.spot; return screen === 'home' && q && Math.hypot(e.clientX - q.x, e.clientY - q.y) < q.r; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (!touches(e)) return down(e.pointerId); stroke(); fingers.add(e.pointerId); setTimeout(() => { if (screen === 'home' && fingers.has(e.pointerId)) down(e.pointerId); }, 420); }); // a tap on the animal strokes it, holding on rides off
+for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => up(e.pointerId));
 for (const k of ['touchstart', 'touchmove', 'touchend']) cv.addEventListener(k, e => e.preventDefault(), { passive: false }); // no magnifier, no scrolling, no zoom on the iPhone
 for (const k of ['gesturestart', 'contextmenu', 'selectstart', 'dblclick']) document.addEventListener(k, e => e.preventDefault());
 for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, () => sound.wake(), { capture: true });
@@ -81,9 +88,13 @@ function happened(e) {
   else if (e.kind === 'caught') { const u = UNICORNS.find(q => q.id === e.id); sound.play('free'); view.burst(e.x + 20, e.y + 30, 26, [...u.trail.slice(0, 4), '#ffffff'], { vx: v * 0.7, vy: 60, wide: 420, up: 300, shape: 'star', life: 1.2, size: 5 }); if (view.flyer) view.flyer.fresh = e.fresh; if (e.fresh) { store.free.push(e.id); news.push(e.id); keep(); $('found').textContent = `Neu: ${u.name}`; } else view.word(`+${ride.rainbow ? 200 : 100}`, e.x + 16, e.y + 62); }
   else if (e.kind === 'night') sound.turn('night', 1.6); else if (e.kind === 'morning') sound.turn('day', 1.6);
 }
+function splash(dt) { // through a puddle on the farm: it splashes high once, then along behind
+  const v = ride.vx, hard = clamp((v - 200) / 800), fling = (n, up) => view.burst(ride.x - 4, ride.y + 7, n, MUD, { vx: v * 0.5, vy: up * 0.5, up, wide: 90 + 0.34 * v, shape: 'drop', size: 5.6, life: 0.85 });
+  if (!mud) { mud = true; fling(9 + 13 * hard, 170 + 190 * hard); sound.play('mud', hard); unicorn.mud = 1; } else if (Math.random() < dt * 46) fling(1, 120 + 120 * hard);
+}
 function frame(now) {
   requestAnimationFrame(frame); const dt = before ? Math.min(0.05, (now - before) / 1000) : 1 / 60; before = now; if (document.hidden) return; sound.work(screen === 'play' ? 2 : 8); if (screen === 'stable') return;
-  if (screen === 'play' && !ride.asleep) { rest += dt; while (rest >= STEP) { was.x = ride.x; was.y = ride.y; ride.step(STEP); rest -= STEP; } for (const e of ride.events) happened(e); ride.events.length = 0; if ((look -= dt) < 0) { look = 0.4; earn(); }
+  let deep = false, steps = 0; if (screen === 'play' && !ride.asleep) { rest += dt; while (rest >= STEP) { was.x = ride.x; was.y = ride.y; ride.step(STEP); rest -= STEP; steps++; if (ride.ground && wades(ride.land, ride.x)) deep = true; } if (deep) splash(dt); else if (steps) mud = false; for (const e of ride.events) happened(e); ride.events.length = 0; if ((look -= dt) < 0) { look = 0.4; earn(); }
     const dx = ride.nearer(); if (dx) { was.x -= dx; view.pull(dx); trail.pull(dx); signs = []; } }
   else if (ride.asleep) { ride.x += (bed() - ride.x) * (1 - Math.exp(-dt * 2.4)); const g = ride.land.ground(ride.x); ride.y = mix(ride.y, g.y, 1 - Math.exp(-dt * 6)); ride.slope = g.s; ride.ground = true; was = { x: ride.x, y: ride.y }; }
   if (gone) { if ((gone += dt) > 2.3 && screen === 'play') finish(); }

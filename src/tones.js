@@ -1,6 +1,7 @@
 // The sound of the notes and the finished music, as plain numbers without a browser. Everything is worked out beforehand in small steps,
 // so that later nothing but ready pieces has to be played: no crackling and no stutter, however busy the phone is.
 import { DAY, SLEEP } from './tune.js';
+import { dice } from './hills.js';
 export const RATE = 32000;
 const hz = p => 440 * Math.pow(2, (p - 69) / 12), TAU = Math.PI * 2;
 const VOICES = { // overtone, loudness, how fast it fades; rise = seconds until it is fully there, never at once, that would crack
@@ -40,5 +41,14 @@ export function* music() {
   for (let bar = 0; bar < DAY.beats / 6; bar++) { lay(out.glitter, yield* pluckt('box', DAY.chords[bar][bar % 2 ? 1 : 2] + 24), (bar * 6 + 3) * P, 0.07); yield; } // with the trail one small note to a bar
   for (const [b, p] of SLEEP.tune) { lay(out.night, yield* pluckt('box', p + 12), b * SLEEP.pace, 0.2); yield; } for (const [b, p] of SLEEP.low) { lay(out.night, yield* pluckt('harp', p), b * SLEEP.pace, 0.17); yield; }
   return out;
+}
+// A pig that is stroked: two short soft grunts, the second a little higher. A rough buzz from the throat, rounded by the snout
+export function grunt() {
+  const n = Math.floor(RATE * 0.46), q = new Float32Array(n), r = dice(7); let phase = 0, wob = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, low = 0, most = 0;
+  for (const [at, long, from, to, mouth] of [[0.01, 0.14, 172, 128, 560], [0.2, 0.18, 214, 150, 690]]) for (let k = 0, m = Math.floor(long * RATE); k < m; k++) {
+    const u = k / m, on = smooth(u / 0.16) * smooth((1 - u) / 0.6); wob += ((r() - 0.5) * 0.5 - wob) * 0.004; phase += (from + (to - from) * u) * (1 + wob * 3) / RATE; phase -= Math.floor(phase); const buzz = (Math.pow(1 - phase, 3) - 0.25) + (r() - 0.5) * 0.3 * (1 - phase);
+    const f = mouth * (1 + 0.35 * Math.sin(u * Math.PI)), ring = (hz, wide, x, y1, y2) => { const e = Math.exp(-Math.PI * wide / RATE); return x * (1 - e) + 2 * e * Math.cos(TAU * hz / RATE) * y1 - e * e * y2; }, x = ring(f, 130, buzz, a1, a2), y = ring(f * 2.3, 260, buzz, b1, b2); a2 = a1; a1 = x; b2 = b1; b1 = y; low += (x + 0.7 * y - low) * 0.42; q[Math.floor(at * RATE) + k] = low * on;
+  }
+  for (const v of q) most = Math.max(most, Math.abs(v)); for (let k = 0; k < n; k++) q[k] /= most; return q;
 }
 export const finish = hand => { for (;;) { const s = hand.next(); if (s.done) return s.value; } }; // all at once, for the tests

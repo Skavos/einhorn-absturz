@@ -11,7 +11,9 @@ Läuft im Browser, auch ohne Internet. Kein Konto, keine Werbung, keine Daten ge
 - **19 Landschaften**, die ineinander übergehen, etwa alle zwei Minuten eine andere. Acht muss man erst entdecken, vier sind selten: Vulkan, Wolkenland, Sternenland, Regenbogenland. Die erste Runde beginnt auf der Wiese, danach jede woanders.
 - **50 Einhörner und ein Ferkel**. Zwölf sind von Anfang an da, die anderen schaltet man frei. Zu jeder Landschaft gehört eins.
 - **Drei Legendäre** mit großen Flügeln: Morgenrot, Mondlicht und Nordlicht. Ganz selten fliegt eins am Himmel mit. Wer es im Flug berührt, hat es.
-- **Am Wegrand** leben kleine Tiere, in jeder Landschaft andere: Schnecken, Hasen, Igel, Krebse, Pinguine. Sie erschrecken ein bisschen, wenn man vorbeisaust. Hier und da blüht eine Blumenwiese.
+- **Am Wegrand** leben kleine Tiere, in jeder Landschaft andere: Schnecken, Hasen, Igel, Krebse, Pinguine. Sie erschrecken ein bisschen, wenn man vorbeisaust. Hier und da blüht eine Blumenwiese. Auf dem Bauernhof gibt es Matschpfützen, Schweine haben danach eine Weile braune Flecken.
+- **Wetter:** Ab und zu regnet es kurz, danach steht ein Regenbogen über den Hügeln. Nachts fallen Sternschnuppen, ganz selten eine in Herzform.
+- **Streicheln:** Am Anfang auf das Einhorn tippen, dann hüpft es vor Freude, Schweine grunzen. Wer sich nicht entscheiden kann, tippt bei den Einhörnern auf „Überrasch mich“.
 - **Tag und Nacht** wechseln sich ab, beenden aber nichts. Wer die Seite schließt, reitet später weiter.
 
 ## Aufs iPhone

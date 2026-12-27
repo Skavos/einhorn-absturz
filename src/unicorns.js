@@ -62,6 +62,8 @@ export const open = (u, done) => !u.task || done.includes(u.id);
 // What counts: within a ride slides, lands, clouds, row, longest, sail, high, points, nights; over all rides total, seen and for each landscape how often it was ridden through
 export const sums = (ride, store) => ({ slides: ride.slides, lands: ride.lands, clouds: ride.clouds, row: ride.best, longest: Math.floor(ride.longest), sail: ride.sail, high: Math.floor(ride.high / 40), points: Math.floor(ride.points), nights: ride.nights, total: store.slides, seen: store.seen.length, ...store.through });
 export const freed = (has, done) => UNICORNS.filter(u => u.task && !done.includes(u.id) && has[u.task.key] >= u.task.need).map(u => u.id);
+// She cannot decide: any one that is free, only not the one she has already
+export const surprise = (done, pick, u = Math.random()) => { const list = UNICORNS.filter(q => open(q, done) && q.id !== pick); return list[Math.floor(u * list.length)].id; };
 export const GROWS = ['total', 'seen']; // these go on from ride to ride
 // The one that is closest to being set free: of those that grow or begin anew, the first in the list that is furthest along
 export const nearest = (has, done) => { let best = null, most = -1; for (const u of UNICORNS) if (!open(u, done)) { const part = Math.min(0.99, (has[u.task.key] ?? 0) / u.task.need); if (part > most + 1e-9) { most = part; best = u; } } return best; };
