@@ -20,20 +20,22 @@
 | Keine Inseln, kein Wasser | Wunsch: Die Unterbrechung in der Mitte hat gestört. |
 | Die Runde endet nur mit dem X | Wunsch. Die Nacht beendet nichts mehr. Eine Runde wartet, wenn man die Seite schließt. |
 | Flug als echter Bogen | Wunsch: Wenn man nichts macht, soll es so hinuntergehen, wie es hinaufgeflogen ist. Verworfen: eine Schwerkraft, die beim Sinken bis zum Fünffachen wächst. Die kam auf den Wunsch „von oben dauert es zu lang“, fiel aber wie ein Stein. Jetzt zieht es in der Luft überall gleich und stärker als am Boden (`fly`), und der Finger wirkt in der Luft fast doppelt (`dive`). So dauert es trotzdem nicht länger. |
-| Viel fliegen, wenig Strafe | Wunsch nach dem ersten Spielen: „fliegt zu wenig“, „nicht so schwierig“. Wenig Schwerkraft beim Steigen, zu spätes Loslassen kostet kaum etwas (`late`), eine schlechte Landung lässt mindestens 55 % Tempo (`keep`). |
+| Viel fliegen, wenig Strafe | Wunsch nach dem ersten Spielen: „fliegt zu wenig“, „nicht so schwierig“. Wenig Schwerkraft beim Steigen, zu spätes Loslassen kostet kaum etwas (`late`), eine schlechte Landung lässt mindestens 62 % Tempo (`keep`, vorher 55). |
+| Glatter fahren, ohne die Mechanik zu ändern | Wunsch: „ein bisschen smoother“, „satisfying“, aber nicht viel ändern. Gemessen waren drei Ursachen. Etwa jeder zehnte Sprung war ein Hopser unter 0,12 Sekunden, fast immer mit gedrücktem Finger: Jetzt bleibt das Tier am Boden, wenn es gleich wieder aufkäme (`clings`), übrig ist etwa jeder hundertste. Eine Landung nahm das Tempo auf einen Schlag: Jetzt geht es nach und nach ab (`tired`, `most`), der stärkste Ruck beim Bremsen ist auf weniger als ein Drittel gesunken. Browser runden die Zeit zwischen zwei Bildern auf ganze Millisekunden: Das wird ausgeglichen (`pace.js`). Dazu folgt die Kamera ein wenig weich (`lag` in `view.js`). Weite, Tempo und Punkte sind fast gleich geblieben. |
+| „Neue Bestleistung“ schon während der Runde | Die Runde endet nie von selbst, darum sah man es bisher erst nach dem X. Einmal je Runde, mit Sternen und dem Klang einer neuen Landschaft. |
 | Am Ende schläft es ein, „Gute Nacht“ | Nichts wird bestraft. |
 | Quer und hochkant | Ein iPhone lässt sich von einer Webseite nicht drehen, und viele haben die Drehsperre an. |
 | Leise, wenige Töne | Wunsch: weniger nervig, nicht so laut, nicht überladen, „clean, entspannt, süß“. Gemessen an 90 Sekunden Spiel: 8 dB leiser, 32 statt 174 Klänge durch das Spielen, drei statt sechs Töne je Takt in der Begleitung, Höhen fast weg. Die Melodie macht jede zweite Runde Pause. Vorher spielten Harfe, Spieluhr und Glitzern dieselbe Melodie gleichzeitig. |
 | Ton über Web Audio, Art „ambient“ | Eigene Musik läuft weiter, der Stummschalter gilt. Die Musik wird vorher fertig gerechnet: Einzeln gestartete Töne haben in Firefox etwa neunmal je Sekunde geknackt, jetzt ist in der Aufnahme kein Knacken mehr zu finden. |
 
 ## Werte des Fahrgefühls
-Mit Testspielern gemessen (`node tools/tune.mjs '{}'`, mittlerer Wert über drei Minuten), in Klammern die Fassung davor, die steil fiel:
+Mit Testspielern gemessen (`node tools/tune.mjs '{}'`, mittlerer Wert über drei Minuten), in Klammern die Fassung davor, ohne `clings` und mit harten Landungen:
 
 | | Weite eines Sprungs | von oben nach unten | Winkel beim Aufkommen | in der Luft | Schweif |
 |---|---|---|---|---|---|
-| Anfänger | 676 (658) | 0,63 Sek. (0,60) | 67 Grad (73) | 54 % (59) | 34 % der Zeit (41) |
-| Geübt | 922 (858) | 0,61 Sek. (0,58) | 66 Grad (72) | 69 % (68) | 79 % der Zeit (70) |
+| Anfänger | 676 (676) | 0,65 Sek. (0,63) | 65 Grad (67) | 56 % (54) | 36 % der Zeit (34) |
+| Geübt | 960 (922) | 0,61 Sek. (0,61) | 65 Grad (66) | 69 % (69) | 75 % der Zeit (79) |
 
-Der erste Sprung kommt nach 1,8 Sekunden (1,9).
+Der erste Sprung kommt nach 1,8 Sekunden (1,8).
 
 Die Testspieler sehen nur, was ein Mensch sieht, und reagieren verspätet. Echte Menschen sind damit nicht gemessen.

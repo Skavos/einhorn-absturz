@@ -11,11 +11,12 @@ export const FEEL = {
   dive: 1.9,          // how much heavier the finger makes it in the air than on the ground
   late: 0.4,       // how much of that is left uphill: letting go a little late costs hardly anything
   air: 0.03, wind: 0.0001, // what slows it: a little always, more the faster it is. In the air that is only noted down, it would bend the curve
-  pay: 5,           // and taken off bit by bit once it is on the ground again
+  pay: 5, most: 1.8, // and taken off bit by bit once it is on the ground again, never more than this share of the speed in a second
   start: 460,       // how fast it sets off
   trot: 320,        // it never gets slower than this along the ground
   soft: 0.9,        // how much of a bad landing is forgiven
-  keep: 0.55,       // and what is left of the speed at the very least
+  keep: 0.62,       // and what is left of the speed at the very least
+  cling: 0.12,      // it stays on the ground if it would touch down again within this time
   fastest: 1400,
 };
 // What pulls it down
@@ -56,14 +57,15 @@ export class Ride {
   step(dt = STEP) {
     if (this.asleep) return; const F = FEEL, was = this.ground; this.t += dt;
     if (!this.started) { this.started = true; this.vx = F.start; }
-    let drag = (F.air + F.wind * this.speed) * dt; if (was) { const owed = this.tired * Math.min(1, F.pay * dt); this.tired -= owed; drag += owed; } else { this.tired += drag; drag = 0; } const slow = Math.exp(-drag);
+    let drag = (F.air + F.wind * this.speed) * dt; if (was) { const owed = Math.min(this.tired * F.pay, F.most) * dt; this.tired -= owed; drag += owed; } else { this.tired += drag; drag = 0; } const slow = Math.exp(-drag);
     const down = pull(this.held, !was, this.slope); if (!was) this.extra -= (F.fly - F.fall + (this.held ? F.heavy * (F.dive - 1) : 0)) * this.vy * dt * 2;
     this.vy -= down * dt; this.vx *= slow; this.vy *= slow; this.x += this.vx * dt; this.y += this.vy * dt;
     const g = this.land.ground(this.x);
-    if (this.y <= g.y + (was ? 0.02 : 0)) this.touch(g, was); else { if (was) this.leave(); this.ground = false; this.slope = g.s; }
+    if (this.y <= g.y + (was ? 0.02 : 0) || was && this.clings()) this.touch(g, was); else { if (was) this.leave(); this.ground = false; this.slope = g.s; }
     const v = this.speed; if (v > F.fastest) { this.vx *= F.fastest / v; this.vy *= F.fastest / v; }
     this.count(dt);
   }
+  clings() { const t = FEEL.cling, q = this.land.ground(this.x + this.vx * t, this.ahead ??= {}); return this.y + this.vy * t - pull(this.held, true) * t * t / 2 <= q.y; } // tiny hops feel like a rough road
   touch(g, was) {
     const l = Math.hypot(1, g.s), tx = 1 / l, ty = g.s / l, v = this.speed, along = this.vx * tx + this.vy * ty; let now;
     if (was) now = along > 0 ? v * Math.min(1, along / (v || 1) + 0.02) : along; // sliding through a dip costs nothing
@@ -72,7 +74,8 @@ export class Ride {
       this.say('land', { fit, hard: v * Math.sqrt(Math.max(0, 1 - fit * fit)) }); if (fit < 0.7) this.miss();
       this.fit = fit;
     }
-    now = Math.max(now, FEEL.trot); this.y = g.y; this.vx = now * tx; this.vy = now * ty; this.ground = true; this.slope = g.s;
+    now = Math.max(now, FEEL.trot); if (!was) { const flow = Math.min(v, this.vx * l); if (flow > now) { this.tired += Math.log(flow / now); now = flow; } } // what a landing costs is taken off bit by bit, the picture never jerks
+    this.y = g.y; this.vx = now * tx; this.vy = now * ty; this.ground = true; this.slope = g.s;
     // a slide: down a hillside with the finger on the screen, through the bottom, and off again
     if (g.s < -0.12) { if (!this.dip) this.dip = { from: this.y, held: 0, all: 0, v: now }; this.dip.all++; if (this.held) this.dip.held++; this.dip.low = this.y; }
     else if (g.s > 0.1 && this.dip) { const d = this.dip; this.dip = null; const drop = d.from - d.low; if (drop > 26 && d.held > d.all * 0.55 && now > 330) this.near = { x: this.x, v: now, held: 0 }; else if (drop > 26) this.miss(); }

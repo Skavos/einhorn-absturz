@@ -1,5 +1,6 @@
 // Screens, fingers and the clock. The ride itself is in ride.js, the picture in view.js.
 import { Ride, STEP, RAINBOW } from './ride.js';
+import { Pace } from './pace.js';
 import { View, FONT } from './view.js';
 import { Unicorn } from './unicorn.js';
 import { UNICORNS, GROWS, open, freed, sums, nearest, surprise } from './unicorns.js';
@@ -12,12 +13,12 @@ import { wades, MUD } from './mud.js';
 import { clamp, mix } from './art.js';
 
 const $ = id => document.getElementById(id), store = load(), view = new View($('view')), sound = new Sound(store), number = n => Math.floor(n).toLocaleString('de-DE');
-const design = () => UNICORNS.find(u => u.id === store.pick); let ride, unicorn, trail, screen = 'home', signs = [], fingers = new Set(), rest = 0, before = 0, was, gone = 0, shown = -1, news = [], top = 0, look = 0, mud = false;
+const design = () => UNICORNS.find(u => u.id === store.pick); let ride, unicorn, trail, screen = 'home', signs = [], fingers = new Set(), rest = 0, before = 0, was, gone = 0, shown = -1, news = [], top = 0, look = 0, mud = false, beat = false; const pace = new Pace();
 const show = s => { screen = document.body.dataset.screen = s; };
 
 const here = () => ride.land.at(ride.x);
 function fresh(from) { // a new ride, or the one that waits; the unicorn stands on top of a hill. The very first begins on the meadow, after that never twice running in the same landscape
-  const id = store.rides ? beginning(store.seen, store.land) : 'wiese'; ride = new Ride(Math.floor(Math.random() * 1e9), from, id, unseen([...store.seen, id])); top = from?.top ?? store.best; news = []; ride.mine = store.free; dress(); view.land(ride.land); rest = 0; gone = 0; shown = -1; was = { x: ride.x, y: ride.y }; sound.full = false; $('found').textContent = '';
+  const id = store.rides ? beginning(store.seen, store.land) : 'wiese'; ride = new Ride(Math.floor(Math.random() * 1e9), from, id, unseen([...store.seen, id])); top = from?.top ?? store.best; beat = !top || ride.points > top; news = []; ride.mine = store.free; dress(); view.land(ride.land); rest = 0; gone = 0; shown = -1; was = { x: ride.x, y: ride.y }; sound.full = false; $('found').textContent = '';
   const k = ride.land.isle(ride.isle).keys; signs = !from && store.slides < 6 ? [0, 2, 4].flatMap(i => [{ x: mix(k[i].x, k[i + 1].x, i ? 0.14 : 0.4), text: 'Drücken', tilt: 0.05 }, { x: k[i + 1].x + 34, text: 'Loslassen', tilt: -0.05 }]).map(q => ({ ...q, y: ride.land.ground(q.x).y })) : [];
 }
 function dress() { unicorn = new Unicorn(design()); trail = new Trail(design().trail, design().style); trail.moved = ride.land.moved; }
@@ -93,8 +94,9 @@ function splash(dt) { // through a puddle on the farm: it splashes high once, th
   if (!mud) { mud = true; fling(9 + 13 * hard, 170 + 190 * hard); sound.play('mud', hard); unicorn.mud = 1; } else if (Math.random() < dt * 46) fling(1, 120 + 120 * hard);
 }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = before ? Math.min(0.05, (now - before) / 1000) : 1 / 60; before = now; if (document.hidden) return; sound.work(screen === 'play' ? 2 : 8); if (screen === 'stable') return;
+  requestAnimationFrame(frame); const dt = before ? Math.min(0.05, pace.next((now - before) / 1000)) : 1 / 60; before = now; if (document.hidden) return; sound.work(screen === 'play' ? 2 : 8); if (screen === 'stable') return;
   let deep = false, steps = 0; if (screen === 'play' && !ride.asleep) { rest += dt; while (rest >= STEP) { was.x = ride.x; was.y = ride.y; ride.step(STEP); rest -= STEP; steps++; if (ride.ground && wades(ride.land, ride.x)) deep = true; } if (deep) splash(dt); else if (steps) mud = false; for (const e of ride.events) happened(e); ride.events.length = 0; if ((look -= dt) < 0) { look = 0.4; earn(); }
+    if (!beat && ride.points > top) { beat = true; sound.play('enter'); view.word('Neue Bestleistung', ride.x + 16, ride.y + 62, true); view.burst(ride.x, ride.y + 24, 14, ['#fff6c0', '#ffe15e', '#ffffff'], { vx: ride.vx * 0.5, wide: 300, up: 230, shape: 'star', life: 1 }); }
     const dx = ride.nearer(); if (dx) { was.x -= dx; view.pull(dx); trail.pull(dx); signs = []; } }
   else if (ride.asleep) { ride.x += (bed() - ride.x) * (1 - Math.exp(-dt * 2.4)); const g = ride.land.ground(ride.x); ride.y = mix(ride.y, g.y, 1 - Math.exp(-dt * 6)); ride.slope = g.s; ride.ground = true; was = { x: ride.x, y: ride.y }; }
   if (gone) { if ((gone += dt) > 2.3 && screen === 'play') finish(); }
