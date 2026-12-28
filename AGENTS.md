@@ -37,6 +37,14 @@ Kleines Spiel (PWA, GitHub Pages) für **eine** Spielerin mit iPhone, im Auftrag
 - Eine Schrift: Grandstander. Eine gefüllte Hauptaktion je Seite. Tippziele ≥ 48 px. Texte kurz, keine Zeichen statt Wörtern.
 - Wörter: Landschaft, Schweif, guter Flutscher, Wolke, Runde, Einhörner, Bestleistung.
 
+## Programmieren mit Claude Code und Codex
+- **Einstieg.** Zweig, lokale Änderungen, betroffene Aufrufer und Tests prüfen. Fremde Arbeit erhalten. Bei größeren Änderungen vorab knapp festlegen, woran Erfolg und ein möglicher Irrtum erkennbar sind.
+- **Umsetzung.** Bestehende Muster nutzen. Die Ursache mit einer überschaubaren Änderung beheben, einschließlich Fehlerpfad. Umbauten und neue Abhängigkeiten nur mit konkretem Nutzen für die Aufgabe.
+- **Gegenprobe.** Fehler möglichst vorab nachstellen. Sollwert unabhängig bestimmen, gezielt testen, dann die Projektprüfungen ausführen. Tests nie für ein grünes Ergebnis abschwächen. Abschließend den gesamten Diff auf Nebenwirkungen, fremde Dateien und vertrauliche Daten prüfen.
+- **Früh hinweisen.** Bei erheblichen Risiken, widersprüchlichen Anforderungen oder fehlenden Belegen kurz Auswirkung und Empfehlung nennen. Bestehende Fehler von neuen trennen. Nur bei relevanten offenen Entscheidungen oder nötiger Freigabe nachfragen.
+- **Kontext.** Nur relevante Ausschnitte laden. Nach zwei Fehlversuchen am selben Problem die Annahmen neu prüfen und bei Bedarf einen frischen Chat anbieten. Übergabe mit Ziel, Zweig und Commit, lokalen Änderungen, kleinstem Beispiel, Prüfstand und nächstem Schritt. Den Chat nie eigenmächtig leeren.
+- **Beispiel.** Bei Änderungen an der Steuerung einen Druck beginnen, die App unterbrechen und zurückkehren. Nach dem Loslassen darf kein Druck hängen bleiben. Touch und Maus getrennt prüfen.
+
 ## Technik
 - Reines JavaScript, Canvas, esbuild, keine weiteren Abhängigkeiten ohne Grund.
 - `hills.js`, `course.js`, `ride.js`, `pegasus.js`, `unicorns.js`, `lands.js`, `store.js`, `tune.js`, `tones.js`, `weather.js`, `pace.js` sind reine Logik ohne Browser (Tests). 120 feste Schritte je Sekunde, gleiche Berührungen ergeben dieselbe Runde.
